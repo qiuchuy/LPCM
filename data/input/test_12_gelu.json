@@ -1,0 +1,21 @@
+{
+    "partition_solution": {
+        "solution_id": "sol_test_12_gelu",
+        "coprocessor_functions": [
+            {
+                "function_name": "batch_gelu_forward",
+                "coprocessor_type": "npu"
+            }
+        ]
+    },
+    "source_code_files": {
+        "test_12_gelu.c": {
+            "content": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n\n// 批量GELU激活函数实现\nvoid batch_gelu_forward(float* input, float* output, \n                        int batch_size, int channels, int height, int width) {\n    \n    int total_elements = batch_size * channels * height * width;\n    \n    // 对每个元素应用GELU激活\n    for (int i = 0; i < total_elements; i++) {\n        float x = input[i];\n        \n        // GELU激活函数\n        // 使用近似公式: GELU(x) ≈ 0.5 * x * (1 + tanh(sqrt(2/π) * (x + 0.044715 * x^3)))\n        const float sqrt_2_pi = 0.7978845608f;\n        const float coef = 0.044715f;\n        \n        float x_cubed = x * x * x;\n        float inner = sqrt_2_pi * (x + coef * x_cubed);\n        float tanh_result = tanh(inner);\n        \n        output[i] = 0.5f * x * (1.0f + tanh_result);\n    }\n}\n\n// 带残差连接的批量GELU激活函数\nvoid batch_gelu_with_residual(float* input, float* residual, float* output,\n                             int batch_size, int channels, int height, int width) {\n    \n    int total_elements = batch_size * channels * height * width;\n    \n    // 对每个元素应用GELU激活并添加残差连接\n    for (int i = 0; i < total_elements; i++) {\n        float x = input[i];\n        float res = residual[i];\n        \n        // GELU激活函数\n        const float sqrt_2_pi = 0.7978845608f;\n        const float coef = 0.044715f;\n        \n        float x_cubed = x * x * x;\n        float inner = sqrt_2_pi * (x + coef * x_cubed);\n        float tanh_result = tanh(inner);\n        \n        float gelu_result = 0.5f * x * (1.0f + tanh_result);\n        \n        // 添加残差连接\n        output[i] = gelu_result + res;\n    }\n}\n\n// 测试函数\nint main() {\n    // 定义参数\n    int batch_size = 2;\n    int channels = 64;\n    int height = 16;\n    int width = 16;\n    \n    int total_elements = batch_size * channels * height * width;\n    \n    // 分配内存\n    float* input = (float*)malloc(total_elements * sizeof(float));\n    float* residual = (float*)malloc(total_elements * sizeof(float));\n    float* output = (float*)malloc(total_elements * sizeof(float));\n    float* output_with_residual = (float*)malloc(total_elements * sizeof(float));\n    \n    // 初始化输入数据\n    for (int i = 0; i < total_elements; i++) {\n        input[i] = -2.0f + 4.0f * (float)rand() / RAND_MAX;\n        residual[i] = -1.0f + 2.0f * (float)rand() / RAND_MAX;\n    }\n    \n    // 执行批量GELU激活\n    batch_gelu_forward(input, output, batch_size, channels, height, width);\n    \n    // 执行带残差连接的批量GELU激活\n    batch_gelu_with_residual(input, residual, output_with_residual, \n                            batch_size, channels, height, width);\n    \n    // 输出结果示例\n    printf(\"批量GELU激活函数测试完成\\n\");\n    printf(\"批次大小: %d, 通道数: %d, 高度: %d, 宽度: %d\\n\", \n           batch_size, channels, height, width);\n    printf(\"总元素数: %d\\n\", total_elements);\n    \n    printf(\"\\n前10个元素的结果:\\n\");\n    printf(\"索引\\t输入值\\t\\tGELU输出\\t残差值\\t\\tGELU+残差\\n\");\n    for (int i = 0; i < 10; i++) {\n        printf(\"%d\\t%.4f\\t\\t%.6f\\t\\t%.4f\\t\\t%.6f\\n\", \n               i, input[i], output[i], residual[i], output_with_residual[i]);\n    }\n    \n    // 验证残差连接\n    printf(\"\\n残差连接验证:\\n\");\n    for (int i = 0; i < 5; i++) {\n        float expected = output[i] + residual[i];\n        float actual = output_with_residual[i];\n        float diff = fabsf(expected - actual);\n        printf(\"元素%d: 期望值=%.6f, 实际值=%.6f, 差异=%.8f\\n\", \n               i, expected, actual, diff);\n    }\n    \n    // 释放内存\n    free(input);\n    free(residual);\n    free(output);\n    free(output_with_residual);\n    \n    return 0;\n}\n",
+            "language": "c"
+        }
+    },
+    "compilation_options": {
+        "target_platform": "riscv",
+        "optimization_level": "O2"
+    }
+}

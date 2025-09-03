@@ -1,0 +1,18 @@
+{
+    "transformed_source": {
+        "main_transformed.c": {
+            "content": "#include <stdio.h>\n#include <stdlib.h>\n#include \"npu_runtime.h\"\n#include \"coprocessor_runtime.h\"\n\nvoid data_preprocessing(float* data, int size) {\n  // 数据预处理逻辑\n  for(int i = 0; i < size; i++) {\n    data[i] = data[i] * 2.0f;\n  }\n}\n\nvoid result_postprocessing(float* result, int size) {\n  // 结果后处理逻辑\n  for(int i = 0; i < size; i++) {\n    result[i] = result[i] + 1.0f;\n  }\n}\n\nint main() {\n  const int M = 1024, N = 512, K = 1024;\n  \n  // 使用协处理器内存分配\n  float *A = coprocessor_alloc(M * K * sizeof(float));\n  float *B = coprocessor_alloc(K * N * sizeof(float));\n  float *C = coprocessor_alloc(M * N * sizeof(float));\n\n  // 初始化矩阵\n  for(int i = 0; i < M * K; i++) A[i] = 1.0f;\n  for(int i = 0; i < K * N; i++) B[i] = 1.0f;\n\n  // 数据预处理（在CPU上执行）\n  data_preprocessing(A, M * K);\n  data_preprocessing(B, K * N);\n\n  // 矩阵乘法（替换为NPU API调用）\n  npu_matmul(C, A, B, M, N, K);\n  \n  // 同步协处理器\n  coprocessor_sync();\n\n  // 结果后处理（在CPU上执行）\n  result_postprocessing(C, M * N);\n\n  // 输出结果\n  printf(\"Result: %f\\n\", C[0]);\n\n  // 释放协处理器内存\n  coprocessor_free(A); \n  coprocessor_free(B); \n  coprocessor_free(C);\n  return 0;\n}",
+            "language": "c"
+        },
+        "generated_headers": {
+            "npu_runtime.h": {
+                "content": "#ifndef NPU_RUNTIME_H\n#define NPU_RUNTIME_H\n\n// NPU运行时API声明\nvoid npu_matmul(float* C, const float* A, const float* B, int M, int N, int K);\nvoid npu_conv(float* output, const float* input, const float* filter, int N, int C, int H, int W, int K, int R, int S);\nvoid npu_fc(float* output, const float* input, const float* weight, int N, int C, int K);\n\n#endif",
+                "language": "c"
+            },
+            "coprocessor_runtime.h": {
+                "content": "#ifndef COPROCESSOR_RUNTIME_H\n#define COPROCESSOR_RUNTIME_H\n\n// 协处理器内存管理API\nvoid* coprocessor_alloc(size_t size);\nvoid coprocessor_free(void* ptr);\nvoid coprocessor_sync();\n\n#endif",
+                "language": "c"
+            }
+        }
+    }
+}

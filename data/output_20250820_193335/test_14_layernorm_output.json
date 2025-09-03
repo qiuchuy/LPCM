@@ -1,0 +1,71 @@
+{
+    "compiled_code": {
+        "cpu_binary": "cpu_main.elf",
+        "coprocessor_kernels": [
+            {
+                "coprocessor_type": "npu",
+                "kernel_file": "layernorm_kernel.bin",
+                "metadata": {
+                    "input_shape": [
+                        4,
+                        16,
+                        128
+                    ],
+                    "weight_shape": [
+                        128
+                    ],
+                    "bias_shape": [
+                        128
+                    ],
+                    "output_shape": [
+                        4,
+                        16,
+                        128
+                    ]
+                }
+            }
+        ]
+    },
+    "transformed_source": {
+        "main_transformed.c": {
+            "content": "// File: test_14_layernorm.c\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include \"npu_runtime.h\"\n#include \"coprocessor_runtime.h\"\n\n// 优化的LayerNorm算子实现 - 使用NPU API\nvoid layer_norm_optimized(float* input, float* output, float* weight, float* bias,\n                         int batch_size, int seq_len, int hidden_size, float epsilon) {\n    \n    // 使用NPU进行LayerNorm计算\n    npu_layernorm(output, input, weight, bias, batch_size, seq_len, hidden_size, epsilon);\n    \n    // 同步协处理器\n    coprocessor_sync();\n}\n\n// 向量化的LayerNorm算子实现\nvoid layer_norm_vectorized(float* input, float* output, float* weight, float* bias,\n                          int batch_size, int seq_len, int hidden_size, float epsilon) {\n    \n    float inv_hidden_size = 1.0f / hidden_size;\n    int vector_size = 4;\n    \n    // 对每个批次和序列位置\n    for (int b = 0; b < batch_size; b++) {\n        for (int s = 0; s < seq_len; s++) {\n            \n            int start_idx = b * seq_len * hidden_size + s * hidden_size;\n            \n            // 计算均值\n            float mean = 0.0f;\n            for (int h = 0; h < hidden_size; h++) {\n                mean += input[start_idx + h];\n            }\n            mean *= inv_hidden_size;\n            \n            // 计算方差\n            float variance = 0.0f;\n            for (int h = 0; h < hidden_size; h++) {\n                float diff = input[start_idx + h] - mean;\n                variance += diff * diff;\n            }\n            variance *= inv_hidden_size;\n            \n            // 应用归一化和仿射变换（向量化）\n            float inv_std = 1.0f / sqrtf(variance + epsilon);\n            \n            int remainder = hidden_size % vector_size;\n            \n            // 向量化部分\n            for (int h = 0; h < hidden_size - remainder; h += vector_size) {\n                for (int v = 0; v < vector_size; v++) {\n                    int idx = start_idx + h + v;\n                    float normalized = (input[idx] - mean) * inv_std;\n                    \n                    if (weight != NULL && bias != NULL) {\n                        output[idx] = weight[h + v] * normalized + bias[h + v];\n                    } else {\n                        output[idx] = normalized;\n                    }\n                }\n            }\n            \n            // 处理剩余元素\n            for (int h = hidden_size - remainder; h < hidden_size; h++) {\n                int idx = start_idx + h;\n                float normalized = (input[idx] - mean) * inv_std;\n                \n                if (weight != NULL && bias != NULL) {\n                    output[idx] = weight[h] * normalized + bias[h];\n                } else {\n                    output[idx] = normalized;\n                }\n            }\n        }\n    }\n}\n\n// 测试函数\nint main() {\n    // 定义参数\n    int batch_size = 4;\n    int seq_len = 16;\n    int hidden_size = 128;\n    float epsilon = 1e-5f;\n    \n    int total_elements = batch_size * seq_len * hidden_size;\n    \n    // 使用协处理器内存分配\n    float* input = (float*)coprocessor_alloc(total_elements * sizeof(float));\n    float* weight = (float*)coprocessor_alloc(hidden_size * sizeof(float));\n    float* bias = (float*)coprocessor_alloc(hidden_size * sizeof(float));\n    float* output1 = (float*)coprocessor_alloc(total_elements * sizeof(float));\n    float* output2 = (float*)coprocessor_alloc(total_elements * sizeof(float));\n    \n    // 初始化输入数据\n    for (int i = 0; i < total_elements; i++) {\n        input[i] = -2.0f + 4.0f * (float)rand() / RAND_MAX;\n    }\n    \n    // 初始化权重和偏置\n    for (int i = 0; i < hidden_size; i++) {\n        weight[i] = 0.8f + 0.4f * (float)rand() / RAND_MAX;\n        bias[i] = -0.2f + 0.4f * (float)rand() / RAND_MAX;\n    }\n    \n    // 执行优化的LayerNorm运算（使用NPU）\n    layer_norm_optimized(input, output1, weight, bias, batch_size, seq_len, hidden_size, epsilon);\n    \n    // 执行向量化的LayerNorm运算\n    layer_norm_vectorized(input, output2, weight, bias, batch_size, seq_len, hidden_size, epsilon);\n    \n    // 输出结果示例\n    printf(\"优化LayerNorm算子测试完成\\n\");\n    printf(\"批次大小: %d, 序列长度: %d, 隐藏层大小: %d\\n\", \n           batch_size, seq_len, hidden_size);\n    printf(\"总元素数: %d\\n\", total_elements);\n    \n    // 比较两种实现的结果\n    printf(\"\\n结果比较 (前10个元素):\\n\");\n    printf(\"索引\\t优化版本\\t向量化版本\\t差异\\n\");\n    float max_diff = 0.0f;\n    for (int i = 0; i < 10; i++) {\n        float diff = fabsf(output1[i] - output2[i]);\n        if (diff > max_diff) max_diff = diff;\n        printf(\"%d\\t%.6f\\t\\t%.6f\\t\\t%.8f\\n\", i, output1[i], output2[i], diff);\n    }\n    printf(\"最大差异: %.8f\\n\", max_diff);\n    \n    // 释放协处理器内存\n    coprocessor_free(input);\n    coprocessor_free(weight);\n    coprocessor_free(bias);\n    coprocessor_free(output1);\n    coprocessor_free(output2);\n    \n    return 0;\n}",
+            "language": "c"
+        },
+        "generated_headers": {
+            "npu_runtime.h": {
+                "content": "#ifndef NPU_RUNTIME_H\n#define NPU_RUNTIME_H\n\n// NPU运行时API声明\nvoid npu_matmul(float* C, const float* A, const float* B, int M, int N, int K);\nvoid npu_conv(float* output, const float* input, const float* filter, int N, int C, int H, int W, int K, int R, int S);\nvoid npu_fc(float* output, const float* input, const float* weight, int N, int C, int K);\nvoid npu_dense_gemm(float* C, const float* A, const float* B, int M, int N, int K);\nvoid npu_sparse_gemm(float* C, const sparse_matrix_t* A, const float* B, int M, int N, int K);\nvoid npu_sparse_dense(float* output, const sparse_activation_t* input, const float* weight, int N, int C, int K);\nvoid npu_layernorm(float* output, const float* input, const float* weight, const float* bias, int batch_size, int seq_len, int hidden_size, float epsilon);\n\n#endif",
+                "language": "c"
+            },
+            "coprocessor_runtime.h": {
+                "content": "#ifndef COPROCESSOR_RUNTIME_H\n#define COPROCESSOR_RUNTIME_H\n\n#include <stddef.h>\n\n// 协处理器内存管理API\nvoid* coprocessor_alloc(size_t size);\nvoid coprocessor_free(void* ptr);\nvoid coprocessor_sync();\n\n#endif",
+                "language": "c"
+            }
+        }
+    },
+    "compilation_info": {
+        "replaced_functions": [
+            {
+                "original_function": "layer_norm_optimized",
+                "replacement_api": "npu_layernorm",
+                "coprocessor_type": "npu",
+                "transformation_type": "direct_replacement"
+            }
+        ],
+        "added_includes": [
+            "npu_runtime.h",
+            "coprocessor_runtime.h"
+        ],
+        "memory_management_changes": [
+            {
+                "original": "malloc",
+                "replacement": "coprocessor_alloc",
+                "reason": "协处理器内存管理"
+            },
+            {
+                "original": "free",
+                "replacement": "coprocessor_free",
+                "reason": "协处理器内存管理"
+            }
+        ]
+    }
+}

@@ -1,0 +1,84 @@
+{
+    "api_templates": {
+        "npu_template": {
+            "matmul": {
+                "signature": "npu_matmul(float* C, const float* A, const float* B, int M, int N, int K)",
+                "header": "npu_runtime.h",
+                "description": "矩阵乘法算子"
+            },
+            "conv": {
+                "signature": "npu_conv(float* output, const float* input, const float* filter, int N, int C, int H, int W, int K, int R, int S)",
+                "header": "npu_runtime.h",
+                "description": "卷积算子"
+            },
+            "fc": {
+                "signature": "npu_fc(float* output, const float* input, const float* weight, int N, int C, int K)",
+                "header": "npu_runtime.h",
+                "description": "全连接算子"
+            },
+            "dense_gemm": {
+                "signature": "npu_dense_gemm(float* C, const float* A, const float* B, int M, int N, int K)",
+                "header": "npu_runtime.h",
+                "description": "稠密矩阵乘法算子"
+            },
+            "sparse_gemm": {
+                "signature": "npu_sparse_gemm(float* C, const sparse_matrix_t* A, const float* B, int M, int N, int K)",
+                "header": "npu_runtime.h",
+                "description": "稀疏矩阵乘法算子"
+            },
+            "sparse_dense": {
+                "signature": "npu_sparse_dense(float* output, const sparse_activation_t* input, const float* weight, int N, int C, int K)",
+                "header": "npu_runtime.h",
+                "description": "稀疏-稠密混合算子"
+            }
+        },
+        "vector_template": {
+            "add": {
+                "signature": "vec_add(float* dst, const float* src1, const float* src2, size_t n)",
+                "header": "vector_runtime.h",
+                "description": "向量加法算子"
+            },
+            "mul": {
+                "signature": "vec_mul(float* dst, const float* src1, const float* src2, size_t n)",
+                "header": "vector_runtime.h",
+                "description": "向量乘法算子"
+            },
+            "reduce": {
+                "signature": "vec_reduce(float* dst, const float* src, size_t n)",
+                "header": "vector_runtime.h",
+                "description": "向量规约算子"
+            },
+            "elementwise": {
+                "signature": "vec_elementwise(float* dst, const float* src, size_t n, elementwise_op_t op)",
+                "header": "vector_runtime.h",
+                "description": "向量逐元素算子"
+            }
+        },
+        "hls_template": {
+            "custom_accelerator": {
+                "signature": "hls_custom_accelerator(data_t* output, const data_t* input, int size)",
+                "header": "hls_runtime.h",
+                "description": "HLS自定义加速器算子"
+            }
+        },
+        "control_apis": {
+            "memory_management": {
+                "alloc": {
+                    "signature": "void* coprocessor_alloc(size_t size)",
+                    "header": "coprocessor_runtime.h",
+                    "description": "协处理器内存分配"
+                },
+                "free": {
+                    "signature": "void coprocessor_free(void* ptr)",
+                    "header": "coprocessor_runtime.h",
+                    "description": "协处理器内存释放"
+                },
+                "sync": {
+                    "signature": "void coprocessor_sync()",
+                    "header": "coprocessor_runtime.h",
+                    "description": "协处理器同步"
+                }
+            }
+        }
+    }
+}

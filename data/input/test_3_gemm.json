@@ -1,0 +1,21 @@
+{
+    "partition_solution": {
+        "solution_id": "sol_test_3_gemm",
+        "coprocessor_functions": [
+            {
+                "function_name": "batch_gemm",
+                "coprocessor_type": "npu"
+            }
+        ]
+    },
+    "source_code_files": {
+        "test_3_gemm.c": {
+            "content": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n\n// 批量GEMM算子实现\nvoid batch_gemm(float* A, float* B, float* C, \n                 int batch_size, int M, int N, int K, \n                 float alpha, float beta) {\n    // 对每个批次执行GEMM运算\n    for (int b = 0; b < batch_size; b++) {\n        float* A_batch = A + b * M * K;\n        float* B_batch = B + b * K * N;\n        float* C_batch = C + b * M * N;\n        \n        // 初始化输出矩阵C\n        if (beta != 0.0f) {\n            for (int i = 0; i < M * N; i++) {\n                C_batch[i] = beta * C_batch[i];\n            }\n        } else {\n            memset(C_batch, 0, M * N * sizeof(float));\n        }\n        \n        // 执行矩阵乘法\n        for (int i = 0; i < M; i++) {\n            for (int j = 0; j < N; j++) {\n                for (int k = 0; k < K; k++) {\n                    C_batch[i * N + j] += alpha * A_batch[i * K + k] * B_batch[k * N + j];\n                }\n            }\n        }\n    }\n}\n\n// 测试函数\nint main() {\n    // 定义参数\n    int batch_size = 4;\n    int M = 64, N = 64, K = 64;\n    \n    // 分配内存\n    float* A = (float*)malloc(batch_size * M * K * sizeof(float));\n    float* B = (float*)malloc(batch_size * K * N * sizeof(float));\n    float* C = (float*)malloc(batch_size * M * N * sizeof(float));\n    \n    // 初始化输入矩阵\n    for (int b = 0; b < batch_size; b++) {\n        for (int i = 0; i < M * K; i++) {\n            A[b * M * K + i] = (float)rand() / RAND_MAX;\n        }\n        for (int i = 0; i < K * N; i++) {\n            B[b * K * N + i] = (float)rand() / RAND_MAX;\n        }\n    }\n    \n    // 执行批量GEMM运算\n    batch_gemm(A, B, C, batch_size, M, N, K, 1.0f, 0.0f);\n    \n    // 输出结果示例\n    printf(\"批量GEMM运算完成: 批次大小=%d, %dx%d * %dx%d = %dx%d\\n\", \n           batch_size, M, K, K, N, M, N);\n    \n    for (int b = 0; b < batch_size; b++) {\n        printf(\"批次%d - 结果矩阵C的前3个元素: \", b);\n        for (int i = 0; i < 3; i++) {\n            printf(\"%.6f \", C[b * M * N + i]);\n        }\n        printf(\"\\n\");\n    }\n    \n    // 释放内存\n    free(A);\n    free(B);\n    free(C);\n    \n    return 0;\n}\n",
+            "language": "c"
+        }
+    },
+    "compilation_options": {
+        "target_platform": "riscv",
+        "optimization_level": "O2"
+    }
+}

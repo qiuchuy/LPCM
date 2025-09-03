@@ -1,0 +1,21 @@
+{
+    "partition_solution": {
+        "solution_id": "sol_test_18_gelu",
+        "coprocessor_functions": [
+            {
+                "function_name": "gelu_forward",
+                "coprocessor_type": "npu"
+            }
+        ]
+    },
+    "source_code_files": {
+        "test_18_gelu.c": {
+            "content": "#include <stdio.h>\n#include <stdlib.h>\n#include <math.h>\n\nstatic inline float gelu(float x) {\n\tconst float sqrt_2_over_pi = 0.7978845608028654f; // sqrt(2/pi)\n\tconst float c = 0.044715f;\n\tfloat x3 = x * x * x;\n\tfloat t = sqrt_2_over_pi * (x + c * x3);\n\treturn 0.5f * x * (1.0f + tanhf(t));\n}\n\nvoid gelu_forward(const float* input, float* output, int num_elements) {\n\tfor (int i = 0; i < num_elements; i++) {\n\t\toutput[i] = gelu(input[i]);\n\t}\n}\n\nint main() {\n\t// 来自 test_18_gelu 日志参数：shape=[1,128,128]\n\tint n = 1, h = 128, w = 128;\n\tint num_elements = n * h * w; // 16384\n\n\tfloat* input = (float*)malloc((size_t)num_elements * sizeof(float));\n\tfloat* output = (float*)malloc((size_t)num_elements * sizeof(float));\n\tif (!input || !output) {\n\t\tfprintf(stderr, \"内存分配失败\\n\");\n\t\treturn 1;\n\t}\n\n\tfor (int i = 0; i < num_elements; i++) {\n\t\tinput[i] = -3.0f + 6.0f * (float)rand() / RAND_MAX;\n\t}\n\n\tgelu_forward(input, output, num_elements);\n\n\tprintf(\"GELU完成: 输入形状 [%d,%d,%d], 元素数 %d\\n\", n, h, w, num_elements);\n\tprintf(\"输出前10元素: \");\n\tfor (int i = 0; i < 10 && i < num_elements; i++) printf(\"%.6f \", output[i]);\n\tprintf(\"\\n\");\n\n\tfree(input);\n\tfree(output);\n\treturn 0;\n}\n\n\n",
+            "language": "c"
+        }
+    },
+    "compilation_options": {
+        "target_platform": "riscv",
+        "optimization_level": "O2"
+    }
+}

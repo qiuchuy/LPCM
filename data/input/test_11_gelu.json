@@ -1,0 +1,21 @@
+{
+    "partition_solution": {
+        "solution_id": "sol_test_11_gelu",
+        "coprocessor_functions": [
+            {
+                "function_name": "gelu_vectorized",
+                "coprocessor_type": "npu"
+            }
+        ]
+    },
+    "source_code_files": {
+        "test_11_gelu.c": {
+            "content": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <time.h>\n\n// 优化的GELU激活函数实现（使用更快的近似）\nfloat gelu_fast(float x) {\n    // 使用更快的近似公式\n    // GELU(x) ≈ x * (1 + erf(x/sqrt(2))) / 2\n    \n    const float sqrt_2 = 1.4142135624f;\n    float x_normalized = x / sqrt_2;\n    \n    // 使用erf的快速近似\n    float sign = (x_normalized >= 0) ? 1.0f : -1.0f;\n    float abs_x = fabsf(x_normalized);\n    \n    // 多项式近似erf\n    float t = 1.0f / (1.0f + 0.5f * abs_x);\n    float tau = t * expf(-abs_x * abs_x - 1.26551223f + 1.00002368f * t + \n                         0.37409196f * t * t + 0.09678418f * t * t * t - \n                         0.18628806f * t * t * t * t + 0.27886807f * t * t * t * t * t - \n                         1.13520398f * t * t * t * t * t * t + 1.48851587f * t * t * t * t * t * t * t - \n                         0.82215223f * t * t * t * t * t * t * t * t + 0.17087277f * t * t * t * t * t * t * t * t * t);\n    \n    float erf_result = sign * (1.0f - tau);\n    \n    return 0.5f * x * (1.0f + erf_result);\n}\n\n// 向量化的GELU激活函数\nvoid gelu_vectorized(float* input, float* output, int size) {\n    // 使用SIMD友好的循环展开\n    int vector_size = 4;\n    int remainder = size % vector_size;\n    \n    // 向量化部分\n    for (int i = 0; i < size - remainder; i += vector_size) {\n        output[i] = gelu_fast(input[i]);\n        output[i+1] = gelu_fast(input[i+1]);\n        output[i+2] = gelu_fast(input[i+2]);\n        output[i+3] = gelu_fast(input[i+3]);\n    }\n    \n    // 处理剩余元素\n    for (int i = size - remainder; i < size; i++) {\n        output[i] = gelu_fast(input[i]);\n    }\n}\n\n// 测试函数\nint main() {\n    // 定义输入大小\n    int size = 2048;\n    \n    // 分配内存\n    float* input = (float*)malloc(size * sizeof(float));\n    float* output = (float*)malloc(size * sizeof(float));\n    \n    // 初始化输入数据\n    for (int i = 0; i < size; i++) {\n        input[i] = -4.0f + 8.0f * (float)rand() / RAND_MAX;\n    }\n    \n    // 执行优化的GELU激活\n    gelu_vectorized(input, output, size);\n    \n    // 输出结果示例\n    printf(\"优化GELU激活函数测试完成，输入大小: %d\\n\", size);\n    printf(\"输入值 -> 优化GELU输出值:\\n\");\n    for (int i = 0; i < 8; i++) {\n        printf(\"GELU_fast(%.3f) = %.6f\\n\", input[i], output[i]);\n    }\n    \n    // 性能对比测试\n    printf(\"\\n性能测试:\\n\");\n    clock_t start, end;\n    double cpu_time_used;\n    \n    // 测试标准GELU\n    start = clock();\n    for (int iter = 0; iter < 1000; iter++) {\n        for (int i = 0; i < size; i++) {\n            output[i] = gelu_fast(input[i]);\n        }\n    }\n    end = clock();\n    cpu_time_used = ((double)(end - start)) / CLOCKS_PER_SEC;\n    printf(\"标准GELU执行1000次耗时: %.6f秒\\n\", cpu_time_used);\n    \n    // 测试向量化GELU\n    start = clock();\n    for (int iter = 0; iter < 1000; iter++) {\n        gelu_vectorized(input, output, size);\n    }\n    end = clock();\n    cpu_time_used = ((double)(end - start)) / CLOCKS_PER_SEC;\n    printf(\"向量化GELU执行1000次耗时: %.6f秒\\n\", cpu_time_used);\n    \n    // 释放内存\n    free(input);\n    free(output);\n    \n    return 0;\n}\n",
+            "language": "c"
+        }
+    },
+    "compilation_options": {
+        "target_platform": "riscv",
+        "optimization_level": "O2"
+    }
+}

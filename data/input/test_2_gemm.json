@@ -1,0 +1,21 @@
+{
+    "partition_solution": {
+        "solution_id": "sol_test_2_gemm",
+        "coprocessor_functions": [
+            {
+                "function_name": "gemm_optimized",
+                "coprocessor_type": "npu"
+            }
+        ]
+    },
+    "source_code_files": {
+        "test_2_gemm.c": {
+            "content": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n\n// 优化的GEMM算子实现\nvoid gemm_optimized(float* A, float* B, float* C, \n                    int M, int N, int K, \n                    float alpha, float beta) {\n    // C = alpha * A * B + beta * C\n    \n    // 初始化输出矩阵C\n    if (beta != 0.0f) {\n        for (int i = 0; i < M * N; i++) {\n            C[i] = beta * C[i];\n        }\n    } else {\n        memset(C, 0, M * N * sizeof(float));\n    }\n    \n    // 使用分块优化提高缓存命中率\n    int block_size = 32;\n    \n    for (int i = 0; i < M; i += block_size) {\n        for (int j = 0; j < N; j += block_size) {\n            for (int k = 0; k < K; k += block_size) {\n                \n                int i_end = (i + block_size < M) ? i + block_size : M;\n                int j_end = (j + block_size < N) ? j + block_size : N;\n                int k_end = (k + block_size < K) ? k + block_size : K;\n                \n                for (int ii = i; ii < i_end; ii++) {\n                    for (int jj = j; jj < j_end; jj++) {\n                        float sum = 0.0f;\n                        for (int kk = k; kk < k_end; kk++) {\n                            sum += A[ii * K + kk] * B[kk * N + jj];\n                        }\n                        C[ii * N + jj] += alpha * sum;\n                    }\n                }\n            }\n        }\n    }\n}\n\n// 测试函数\nint main() {\n    // 定义矩阵维度\n    int M = 256, N = 256, K = 256;\n    \n    // 分配内存\n    float* A = (float*)malloc(M * K * sizeof(float));\n    float* B = (float*)malloc(K * N * sizeof(float));\n    float* C = (float*)malloc(M * N * sizeof(float));\n    \n    // 初始化输入矩阵\n    for (int i = 0; i < M * K; i++) {\n        A[i] = (float)rand() / RAND_MAX;\n    }\n    for (int i = 0; i < K * N; i++) {\n        B[i] = (float)rand() / RAND_MAX;\n    }\n    \n    // 执行优化的GEMM运算\n    gemm_optimized(A, B, C, M, N, K, 1.0f, 0.0f);\n    \n    // 输出结果示例\n    printf(\"优化GEMM运算完成: %dx%d * %dx%d = %dx%d\\n\", M, K, K, N, M, N);\n    printf(\"结果矩阵C的前5个元素: \");\n    for (int i = 0; i < 5; i++) {\n        printf(\"%.6f \", C[i]);\n    }\n    printf(\"\\n\");\n    \n    // 释放内存\n    free(A);\n    free(B);\n    free(C);\n    \n    return 0;\n}\n",
+            "language": "c"
+        }
+    },
+    "compilation_options": {
+        "target_platform": "riscv",
+        "optimization_level": "O2"
+    }
+}

@@ -1,0 +1,64 @@
+{
+    "compiled_code": {
+        "cpu_binary": "cpu_main.elf",
+        "coprocessor_kernels": [
+            {
+                "coprocessor_type": "npu",
+                "kernel_file": "synthetic_image_kernel.bin",
+                "metadata": {
+                    "input_shape": [
+                        40,
+                        40
+                    ],
+                    "output_shape": [
+                        40,
+                        40,
+                        3
+                    ]
+                }
+            }
+        ]
+    },
+    "transformed_source": {
+        "main_transformed.c": {
+            "content": "// File: test_19_gemm.c\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include \"npu_runtime.h\"\n#include \"coprocessor_runtime.h\"\n\n// 前置流程：合成图像 -> resize到32x32 -> 中心裁剪32x32 -> 归一化 -> 展平成K=3*32*32\nstatic void generate_synthetic_image_hw3(int h, int w, float* img_hw3) {\n    // NPU加速合成图像生成\n    npu_synthetic_image(img_hw3, h, w);\n    coprocessor_sync();\n}\n\nstatic void resize_nearest_hw3(const float* src_hw3, int sh, int sw,\n                       float* dst_hw3, int dh, int dw) {\n    for (int y = 0; y < dh; y++) {\n        int sy = (int)((float)y * sh / dh); if (sy >= sh) sy = sh - 1;\n        for (int x = 0; x < dw; x++) {\n            int sx = (int)((float)x * sw / dw); if (sx >= sw) sx = sw - 1;\n            const float* s = &src_hw3[(sy * sw + sx) * 3];\n            float* d = &dst_hw3[(y * dw + x) * 3];\n            d[0] = s[0]; d[1] = s[1]; d[2] = s[2];\n        }\n    }\n}\n\nstatic void center_crop_hw3(const float* src_hw3, int sh, int sw,\n                   float* dst_hw3, int ch, int cw) {\n    int y0 = (sh - ch) / 2; if (y0 < 0) y0 = 0;\n    int x0 = (sw - cw) / 2; if (x0 < 0) x0 = 0;\n    for (int y = 0; y < ch; y++) {\n        int sy = y0 + y; if (sy >= sh) break;\n        for (int x = 0; x < cw; x++) {\n            int sx = x0 + x; if (sx >= sw) break;\n            const float* s = &src_hw3[(sy * sw + sx) * 3];\n            float* d = &dst_hw3[(y * cw + x) * 3];\n            d[0] = s[0]; d[1] = s[1]; d[2] = s[2];\n        }\n    }\n}\n\nstatic void normalize_hw3_0_1_inplace(float* img_hw3, int h, int w) {\n    float inv = 1.0f / 255.0f;\n    for (int i = 0; i < h * w * 3; i++) img_hw3[i] *= inv;\n}\n\nstatic void flatten_hw3_to_vec(const float* img_hw3, int h, int w, float* vec_out) {\n    int hw = h * w;\n    float* c0 = vec_out;\n    float* c1 = vec_out + hw;\n    float* c2 = vec_out + 2 * hw;\n    for (int y = 0; y < h; y++) {\n        for (int x = 0; x < w; x++) {\n            int idx = y * w + x;\n            const float* s = &img_hw3[idx * 3];\n            c0[idx] = s[0];\n            c1[idx] = s[1];\n            c2[idx] = s[2];\n        }\n    }\n}\n\n// C = alpha * A(MxK) * B(KxN) + beta * C(MxN)\nvoid gemm_nn(\n    const float* A,\n    const float* B,\n    float* C,\n    int M,\n    int N,\n    int K,\n    float alpha,\n    float beta\n) {\n    if (beta == 0.0f) {\n        memset(C, 0, (size_t)M * N * sizeof(float));\n    } else if (beta != 1.0f) {\n        for (int i = 0; i < M * N; i++) C[i] *= beta;\n    }\n    for (int i = 0; i < M; i++) {\n        for (int k = 0; k < K; k++) {\n            float a = alpha * A[i * K + k];\n            const float* b_row = &B[k * N];\n            float* c_row = &C[i * N];\n            for (int j = 0; j < N; j++) {\n                c_row[j] += a * b_row[j];\n            }\n        }\n    }\n}\n\nint main() {\n    // 来自 test_19_gemm 日志：M=64, N=128, K=3072\n    int M = 64, N = 128, K = 3072;\n    float alpha = 1.0f, beta = 0.0f;\n\n    float* A = (float*)coprocessor_alloc((size_t)M * K * sizeof(float));\n    float* B = (float*)coprocessor_alloc((size_t)K * N * sizeof(float));\n    float* C = (float*)coprocessor_alloc((size_t)M * N * sizeof(float));\n    if (!A || !B || !C) {\n        fprintf(stderr, \"内存分配失败\\n\");\n        return 1;\n    }\n\n    // 前置流程：合成图像(40x40)->resize到32->中心裁剪32->归一化->展平为K=3072\n    int src_h = 40, src_w = 40; // 任意大于等于32\n    int dst_h = 32, dst_w = 32;\n    float* img_src = (float*)coprocessor_alloc((size_t)src_h * src_w * 3 * sizeof(float));\n    float* img_resized = (float*)coprocessor_alloc((size_t)dst_h * dst_w * 3 * sizeof(float));\n    float* img_cropped = (float*)coprocessor_alloc((size_t)dst_h * dst_w * 3 * sizeof(float));\n    float* vec = (float*)coprocessor_alloc((size_t)K * sizeof(float));\n    if (!img_src || !img_resized || !img_cropped || !vec) { fprintf(stderr, \"预处理内存分配失败\\n\"); return 1; }\n    generate_synthetic_image_hw3(src_h, src_w, img_src);\n    resize_nearest_hw3(img_src, src_h, src_w, img_resized, dst_h, dst_w);\n    center_crop_hw3(img_resized, dst_h, dst_w, img_cropped, dst_h, dst_w);\n    normalize_hw3_0_1_inplace(img_cropped, dst_h, dst_w);\n    flatten_hw3_to_vec(img_cropped, dst_h, dst_w, vec);\n    for (int i = 0; i < M; i++) memcpy(&A[i * K], vec, (size_t)K * sizeof(float));\n    coprocessor_free(img_src); coprocessor_free(img_resized); coprocessor_free(img_cropped); coprocessor_free(vec);\n    for (int i = 0; i < K * N; i++) B[i] = (float)rand() / RAND_MAX - 0.5f;\n    for (int i = 0; i < M * N; i++) C[i] = 0.0f;\n\n    gemm_nn(A, B, C, M, N, K, alpha, beta);\n\n    printf(\"GEMM完成: (%d x %d) * (%d x %d) -> (%d x %d)\\n\", M, K, K, N, M, N);\n    printf(\"输出前10元素: \");\n    for (int i = 0; i < 10; i++) printf(\"%.6f \", C[i]);\n    printf(\"\\n\");\n\n    coprocessor_free(A);\n    coprocessor_free(B);\n    coprocessor_free(C);\n    return 0;\n}",
+            "language": "c"
+        },
+        "generated_headers": {
+            "npu_runtime.h": {
+                "content": "#ifndef NPU_RUNTIME_H\n#define NPU_RUNTIME_H\n\n// NPU运行时API声明\nvoid npu_matmul(float* C, const float* A, const float* B, int M, int N, int K);\nvoid npu_conv(float* output, const float* input, const float* filter, int N, int C, int H, int W, int K, int R, int S);\nvoid npu_fc(float* output, const float* input, const float* weight, int N, int C, int K);\nvoid npu_dense_gemm(float* C, const float* A, const float* B, int M, int N, int K);\nvoid npu_sparse_gemm(float* C, const sparse_matrix_t* A, const float* B, int M, int N, int K);\nvoid npu_sparse_dense(float* output, const sparse_activation_t* input, const float* weight, int N, int C, int K);\nvoid npu_synthetic_image(float* output, int height, int width);\n\n#endif",
+                "language": "c"
+            },
+            "coprocessor_runtime.h": {
+                "content": "#ifndef COPROCESSOR_RUNTIME_H\n#define COPROCESSOR_RUNTIME_H\n\n#include <stddef.h>\n\n// 协处理器内存管理API\nvoid* coprocessor_alloc(size_t size);\nvoid coprocessor_free(void* ptr);\nvoid coprocessor_sync();\n\n#endif",
+                "language": "c"
+            }
+        }
+    },
+    "compilation_info": {
+        "replaced_functions": [
+            {
+                "original_function": "generate_synthetic_image_hw3",
+                "replacement_api": "npu_synthetic_image",
+                "coprocessor_type": "npu",
+                "transformation_type": "direct_replacement"
+            }
+        ],
+        "added_includes": [
+            "npu_runtime.h",
+            "coprocessor_runtime.h"
+        ],
+        "memory_management_changes": [
+            {
+                "original": "malloc",
+                "replacement": "coprocessor_alloc",
+                "reason": "协处理器内存管理"
+            },
+            {
+                "original": "free",
+                "replacement": "coprocessor_free",
+                "reason": "协处理器内存管理"
+            }
+        ]
+    }
+}

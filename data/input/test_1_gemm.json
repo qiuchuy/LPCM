@@ -1,0 +1,21 @@
+{
+    "partition_solution": {
+        "solution_id": "sol_test_1_gemm",
+        "coprocessor_functions": [
+            {
+                "function_name": "gemm_operation",
+                "coprocessor_type": "npu"
+            }
+        ]
+    },
+    "source_code_files": {
+        "test_1_gemm.c": {
+            "content": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n\n// GEMM算子实现\nvoid gemm_operation(float* A, float* B, float* C, \n                    int M, int N, int K, \n                    float alpha, float beta) {\n    // C = alpha * A * B + beta * C\n    \n    // 初始化输出矩阵C\n    if (beta != 0.0f) {\n        for (int i = 0; i < M * N; i++) {\n            C[i] = beta * C[i];\n        }\n    } else {\n        memset(C, 0, M * N * sizeof(float));\n    }\n    \n    // 执行矩阵乘法\n    for (int i = 0; i < M; i++) {\n        for (int j = 0; j < N; j++) {\n            for (int k = 0; k < K; k++) {\n                C[i * N + j] += alpha * A[i * K + k] * B[k * N + j];\n            }\n        }\n    }\n}\n\n// 测试函数\nint main() {\n    // 定义矩阵维度\n    int M = 128, N = 128, K = 128;\n    \n    // 分配内存\n    float* A = (float*)malloc(M * K * sizeof(float));\n    float* B = (float*)malloc(K * N * sizeof(float));\n    float* C = (float*)malloc(M * N * sizeof(float));\n    \n    // 初始化输入矩阵\n    for (int i = 0; i < M * K; i++) {\n        A[i] = (float)rand() / RAND_MAX;\n    }\n    for (int i = 0; i < K * N; i++) {\n        B[i] = (float)rand() / RAND_MAX;\n    }\n    \n    // 执行GEMM运算\n    gemm_operation(A, B, C, M, N, K, 1.0f, 0.0f);\n    \n    // 输出结果示例\n    printf(\"GEMM运算完成: %dx%d * %dx%d = %dx%d\\n\", M, K, K, N, M, N);\n    printf(\"结果矩阵C的前5个元素: \");\n    for (int i = 0; i < 5; i++) {\n        printf(\"%.6f \", C[i]);\n    }\n    printf(\"\\n\");\n    \n    // 释放内存\n    free(A);\n    free(B);\n    free(C);\n    \n    return 0;\n}\n",
+            "language": "c"
+        }
+    },
+    "compilation_options": {
+        "target_platform": "riscv",
+        "optimization_level": "O2"
+    }
+}

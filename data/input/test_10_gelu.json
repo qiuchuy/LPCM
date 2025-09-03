@@ -1,0 +1,21 @@
+{
+    "partition_solution": {
+        "solution_id": "sol_test_10_gelu",
+        "coprocessor_functions": [
+            {
+                "function_name": "gelu_forward",
+                "coprocessor_type": "npu"
+            }
+        ]
+    },
+    "source_code_files": {
+        "test_10_gelu.c": {
+            "content": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n\n// GELU激活函数实现\nfloat gelu(float x) {\n    // GELU(x) = x * Φ(x)\n    // 其中Φ(x)是标准正态分布的累积分布函数\n    // 使用近似公式: GELU(x) ≈ 0.5 * x * (1 + tanh(sqrt(2/π) * (x + 0.044715 * x^3)))\n    \n    const float sqrt_2_pi = 0.7978845608f;\n    const float coef = 0.044715f;\n    \n    float x_cubed = x * x * x;\n    float inner = sqrt_2_pi * (x + coef * x_cubed);\n            float tanh_result = tanh(inner);\n    \n    return 0.5f * x * (1.0f + tanh_result);\n}\n\n// 批量GELU激活函数\nvoid gelu_forward(float* input, float* output, int size) {\n    for (int i = 0; i < size; i++) {\n        output[i] = gelu(input[i]);\n    }\n}\n\n// 测试函数\nint main() {\n    // 定义输入大小\n    int size = 1024;\n    \n    // 分配内存\n    float* input = (float*)malloc(size * sizeof(float));\n    float* output = (float*)malloc(size * sizeof(float));\n    \n    // 初始化输入数据（生成一些测试值）\n    for (int i = 0; i < size; i++) {\n        // 生成-3到3之间的值\n        input[i] = -3.0f + 6.0f * (float)rand() / RAND_MAX;\n    }\n    \n    // 执行GELU激活\n    gelu_forward(input, output, size);\n    \n    // 输出结果示例\n    printf(\"GELU激活函数测试完成，输入大小: %d\\n\", size);\n    printf(\"输入值 -> GELU输出值:\\n\");\n    for (int i = 0; i < 10; i++) {\n        printf(\"GELU(%.3f) = %.6f\\n\", input[i], output[i]);\n    }\n    \n    // 计算一些特殊值\n    printf(\"\\n特殊值测试:\\n\");\n    printf(\"GELU(0.0) = %.6f\\n\", gelu(0.0f));\n    printf(\"GELU(1.0) = %.6f\\n\", gelu(1.0f));\n    printf(\"GELU(-1.0) = %.6f\\n\", gelu(-1.0f));\n    printf(\"GELU(2.0) = %.6f\\n\", gelu(2.0f));\n    printf(\"GELU(-2.0) = %.6f\\n\", gelu(-2.0f));\n    \n    // 释放内存\n    free(input);\n    free(output);\n    \n    return 0;\n}\n",
+            "language": "c"
+        }
+    },
+    "compilation_options": {
+        "target_platform": "riscv",
+        "optimization_level": "O2"
+    }
+}

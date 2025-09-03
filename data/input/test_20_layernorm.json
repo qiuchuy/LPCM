@@ -1,0 +1,21 @@
+{
+    "partition_solution": {
+        "solution_id": "sol_test_20_layernorm",
+        "coprocessor_functions": [
+            {
+                "function_name": "layer_norm",
+                "coprocessor_type": "npu"
+            }
+        ]
+    },
+    "source_code_files": {
+        "test_20_layernorm.c": {
+            "content": "#include <stdio.h>\n#include <stdlib.h>\n#include <math.h>\n\nvoid layer_norm(\n    const float* input,\n    float* output,\n    const float* weight,\n    const float* bias,\n    int n,\n    int s,\n    int h,\n    float epsilon\n) {\n    for (int ni = 0; ni < n; ni++) {\n        for (int si = 0; si < s; si++) {\n            int base = ni * s * h + si * h;\n            float mean = 0.0f;\n            for (int hi = 0; hi < h; hi++) mean += input[base + hi];\n            mean /= (float)h;\n            float var = 0.0f;\n            for (int hi = 0; hi < h; hi++) {\n                float d = input[base + hi] - mean;\n                var += d * d;\n            }\n            var /= (float)h;\n            float inv_std = 1.0f / sqrtf(var + epsilon);\n            for (int hi = 0; hi < h; hi++) {\n                float norm = (input[base + hi] - mean) * inv_std;\n                float y = norm;\n                if (weight) y *= weight[hi];\n                if (bias) y += bias[hi];\n                output[base + hi] = y;\n            }\n        }\n    }\n}\n\nint main() {\n    // 来自 test_20_layernorm 日志：shape=[1,128,128], eps=1e-5\n    int n = 1, s = 128, h = 128;\n    float epsilon = 1e-5f;\n    int elements = n * s * h;\n\n    float* input = (float*)malloc((size_t)elements * sizeof(float));\n    float* output = (float*)malloc((size_t)elements * sizeof(float));\n    float* gamma = (float*)malloc((size_t)h * sizeof(float));\n    float* beta = (float*)malloc((size_t)h * sizeof(float));\n    if (!input || !output || !gamma || !beta) {\n        fprintf(stderr, \"内存分配失败\\n\");\n        return 1;\n    }\n\n    for (int i = 0; i < elements; i++) input[i] = -1.0f + 2.0f * (float)rand() / RAND_MAX;\n    for (int i = 0; i < h; i++) {\n        gamma[i] = 0.5f + (float)rand() / RAND_MAX;\n        beta[i] = -0.1f + 0.2f * (float)rand() / RAND_MAX;\n    }\n\n    layer_norm(input, output, gamma, beta, n, s, h, epsilon);\n\n    printf(\"LayerNorm完成: 形状 [%d,%d,%d], eps=%.1e\\n\", n, s, h, epsilon);\n    printf(\"输出前10元素: \");\n    for (int i = 0; i < 10 && i < elements; i++) printf(\"%.6f \", output[i]);\n    printf(\"\\n\");\n\n    free(input);\n    free(output);\n    free(gamma);\n    free(beta);\n    return 0;\n}\n\n\n",
+            "language": "c"
+        }
+    },
+    "compilation_options": {
+        "target_platform": "riscv",
+        "optimization_level": "O2"
+    }
+}

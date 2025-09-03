@@ -1,0 +1,71 @@
+{
+    "compiled_code": {
+        "cpu_binary": "cpu_main.elf",
+        "coprocessor_kernels": [
+            {
+                "coprocessor_type": "npu",
+                "kernel_file": "layernorm_kernel.bin",
+                "metadata": {
+                    "input_shape": [
+                        2,
+                        8,
+                        64
+                    ],
+                    "weight_shape": [
+                        64
+                    ],
+                    "bias_shape": [
+                        64
+                    ],
+                    "output_shape": [
+                        2,
+                        8,
+                        64
+                    ]
+                }
+            }
+        ]
+    },
+    "transformed_source": {
+        "main_transformed.c": {
+            "content": "// File: test_13_layernorm.c\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include \"npu_runtime.h\"\n#include \"coprocessor_runtime.h\"\n\n// LayerNorm算子实现 - 使用NPU API\nvoid layer_norm(float* input, float* output, float* weight, float* bias,\n                int batch_size, int seq_len, int hidden_size, float epsilon) {\n    \n    // 使用NPU进行LayerNorm计算\n    npu_layernorm(output, input, weight, bias, batch_size, seq_len, hidden_size, epsilon);\n    \n    // 同步协处理器\n    coprocessor_sync();\n}\n\n// 测试函数\nint main() {\n    // 定义参数\n    int batch_size = 2;\n    int seq_len = 8;\n    int hidden_size = 64;\n    float epsilon = 1e-5f;\n    \n    int total_elements = batch_size * seq_len * hidden_size;\n    \n    // 使用协处理器内存分配\n    float* input = (float*)coprocessor_alloc(total_elements * sizeof(float));\n    float* weight = (float*)coprocessor_alloc(hidden_size * sizeof(float));\n    float* bias = (float*)coprocessor_alloc(hidden_size * sizeof(float));\n    float* output = (float*)coprocessor_alloc(total_elements * sizeof(float));\n    \n    // 初始化输入数据\n    for (int i = 0; i < total_elements; i++) {\n        input[i] = -1.0f + 2.0f * (float)rand() / RAND_MAX;\n    }\n    \n    // 初始化权重和偏置\n    for (int i = 0; i < hidden_size; i++) {\n        weight[i] = 0.5f + (float)rand() / RAND_MAX;\n        bias[i] = -0.1f + 0.2f * (float)rand() / RAND_MAX;\n    }\n    \n    // 执行LayerNorm运算\n    layer_norm(input, output, weight, bias, batch_size, seq_len, hidden_size, epsilon);\n    \n    // 输出结果示例\n    printf(\"LayerNorm算子测试完成\\n\");\n    printf(\"批次大小: %d, 序列长度: %d, 隐藏层大小: %d\\n\", \n           batch_size, seq_len, hidden_size);\n    printf(\"总元素数: %d\\n\", total_elements);\n    \n    // 验证归一化效果\n    printf(\"\\n归一化验证 (第一个序列位置):\\n\");\n    int first_seq_start = 0 * seq_len * hidden_size + 0 * hidden_size;\n    \n    // 计算原始数据的均值和方差\n    float orig_mean = 0.0f, orig_var = 0.0f;\n    for (int h = 0; h < hidden_size; h++) {\n        orig_mean += input[first_seq_start + h];\n    }\n    orig_mean /= hidden_size;\n    \n    for (int h = 0; h < hidden_size; h++) {\n        float diff = input[first_seq_start + h] - orig_mean;\n        orig_var += diff * diff;\n    }\n    orig_var /= hidden_size;\n    \n    printf(\"原始数据 - 均值: %.6f, 方差: %.6f\\n\", orig_mean, orig_var);\n    \n    // 计算归一化后数据的均值和方差\n    float norm_mean = 0.0f, norm_var = 0.0f;\n    for (int h = 0; h < hidden_size; h++) {\n        norm_mean += output[first_seq_start + h];\n    }\n    norm_mean /= hidden_size;\n    \n    for (int h = 0; h < hidden_size; h++) {\n        float diff = output[first_seq_start + h] - norm_mean;\n        norm_var += diff * diff;\n    }\n    norm_var /= hidden_size;\n    \n    printf(\"归一化后 - 均值: %.6f, 方差: %.6f\\n\", norm_mean, norm_var);\n    \n    // 输出前几个元素的值\n    printf(\"\\n前10个元素的值:\\n\");\n    printf(\"索引\\t输入值\\t\\t输出值\\n\");\n    for (int i = 0; i < 10; i++) {\n        printf(\"%d\\t%.6f\\t\\t%.6f\\n\", i, input[i], output[i]);\n    }\n    \n    // 释放协处理器内存\n    coprocessor_free(input);\n    coprocessor_free(weight);\n    coprocessor_free(bias);\n    coprocessor_free(output);\n    \n    return 0;\n}",
+            "language": "c"
+        },
+        "generated_headers": {
+            "npu_runtime.h": {
+                "content": "#ifndef NPU_RUNTIME_H\n#define NPU_RUNTIME_H\n\n// NPU运行时API声明\nvoid npu_layernorm(float* output, const float* input, const float* weight, const float* bias,\n                   int batch_size, int seq_len, int hidden_size, float epsilon);\n\n#endif",
+                "language": "c"
+            },
+            "coprocessor_runtime.h": {
+                "content": "#ifndef COPROCESSOR_RUNTIME_H\n#define COPROCESSOR_RUNTIME_H\n\n// 协处理器内存管理API\nvoid* coprocessor_alloc(size_t size);\nvoid coprocessor_free(void* ptr);\nvoid coprocessor_sync();\n\n#endif",
+                "language": "c"
+            }
+        }
+    },
+    "compilation_info": {
+        "replaced_functions": [
+            {
+                "original_function": "layer_norm",
+                "replacement_api": "npu_layernorm",
+                "coprocessor_type": "npu",
+                "transformation_type": "direct_replacement"
+            }
+        ],
+        "added_includes": [
+            "npu_runtime.h",
+            "coprocessor_runtime.h"
+        ],
+        "memory_management_changes": [
+            {
+                "original": "malloc",
+                "replacement": "coprocessor_alloc",
+                "reason": "协处理器内存管理"
+            },
+            {
+                "original": "free",
+                "replacement": "coprocessor_free",
+                "reason": "协处理器内存管理"
+            }
+        ]
+    }
+}

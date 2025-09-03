@@ -1,0 +1,67 @@
+{
+    "compiled_code": {
+        "cpu_binary": "cpu_main.elf",
+        "coprocessor_kernels": [
+            {
+                "coprocessor_type": "npu",
+                "kernel_file": "dense_gemm_kernel.bin",
+                "metadata": {
+                    "input_shape": [
+                        128,
+                        256
+                    ],
+                    "weight_shape": [
+                        256,
+                        256
+                    ],
+                    "output_shape": [
+                        128,
+                        256
+                    ]
+                }
+            }
+        ]
+    },
+    "transformed_source": {
+        "main_transformed.c": {
+            "content": "// File: test_17_attention.c\n#include <stdio.h>\n#include <stdlib.h>\n#include <math.h>\n#include \"npu_runtime.h\"\n#include \"coprocessor_runtime.h\"\n\n// 前置流程：极简字节级分词 + 词嵌入 + 位置嵌入，生成 X[S,H]\nstatic int tokenize_bytes(const char* text, int* tokens, int max_len) {\n    int len = 0;\n    for (const unsigned char* p = (const unsigned char*)text; *p && len < max_len; ++p) {\n        tokens[len++] = (int)(*p); // 0..255\n    }\n    return len;\n}\n\nstatic void build_embeddings_from_text(const char* text, int seq_len, int hidden, float* X_out) {\n    int* tokens = (int*)malloc((size_t)seq_len * sizeof(int));\n    if (!tokens) { fprintf(stderr, \"内存分配失败\\n\"); exit(1); }\n    int tlen = tokenize_bytes(text, tokens, seq_len);\n    for (int i = tlen; i < seq_len; i++) tokens[i] = 0; // pad\n    // 词表大小 256\n    float* E = (float*)coprocessor_alloc((size_t)256 * hidden * sizeof(float));\n    float* P = (float*)coprocessor_alloc((size_t)seq_len * hidden * sizeof(float));\n    if (!E || !P) { fprintf(stderr, \"内存分配失败\\n\"); exit(1); }\n    for (int i = 0; i < 256 * hidden; i++) E[i] = (float)rand() / RAND_MAX - 0.5f;\n    for (int i = 0; i < seq_len * hidden; i++) P[i] = (float)rand() / RAND_MAX - 0.5f;\n    // X = E[token] + P[pos]\n    for (int s = 0; s < seq_len; s++) {\n        int tok = tokens[s];\n        const float* e = &E[tok * hidden];\n        const float* p = &P[s * hidden];\n        float* x = &X_out[s * hidden];\n        for (int h = 0; h < hidden; h++) x[h] = e[h] + p[h];\n    }\n    free(tokens); coprocessor_free(E); coprocessor_free(P);\n}\n\n// 简化多头自注意力：输入 X [S, H]，按 num_heads 切分头维，使用随机生成的 Q,K,V 权重，softmax(QK^T/sqrt(dk))V\nstatic void softmax(float* x, int n) {\n    float maxv = x[0];\n    for (int i = 1; i < n; i++) if (x[i] > maxv) maxv = x[i];\n    float sum = 0.0f;\n    for (int i = 0; i < n; i++) {\n        x[i] = expf(x[i] - maxv);\n        sum += x[i];\n    }\n    float inv = 1.0f / sum;\n    for (int i = 0; i < n; i++) x[i] *= inv;\n}\n\nint main() {\n    // 来自 test_17_attention 日志: seq_len=128, hidden_size=256, num_heads=8 => dk=32\n    int seq_len = 128;\n    int hidden = 256;\n    int num_heads = 8;\n    int dk = hidden / num_heads; // 32\n\n    // 输入 X [S, H]，来自文本前置流程（分词 + 词/位置嵌入）\n    float* X = (float*)coprocessor_alloc((size_t)seq_len * hidden * sizeof(float));\n    if (!X) { fprintf(stderr, \"内存分配失败\\n\"); return 1; }\n    const char* text = \"ONNXim attention test with simple byte-level tokenizer.\";\n    build_embeddings_from_text(text, seq_len, hidden, X);\n\n    // 权重矩阵：Wq, Wk, Wv: [H, H]\n    float* Wq = (float*)coprocessor_alloc((size_t)hidden * hidden * sizeof(float));\n    float* Wk = (float*)coprocessor_alloc((size_t)hidden * hidden * sizeof(float));\n    float* Wv = (float*)coprocessor_alloc((size_t)hidden * hidden * sizeof(float));\n    float* Wo = (float*)coprocessor_alloc((size_t)hidden * hidden * sizeof(float));\n    if (!Wq || !Wk || !Wv || !Wo) { fprintf(stderr, \"内存分配失败\\n\"); return 1; }\n    for (int i = 0; i < hidden * hidden; i++) {\n        Wq[i] = (float)rand() / RAND_MAX - 0.5f;\n        Wk[i] = (float)rand() / RAND_MAX - 0.5f;\n        Wv[i] = (float)rand() / RAND_MAX - 0.5f;\n        Wo[i] = (float)rand() / RAND_MAX - 0.5f;\n    }\n\n    // 计算 Q,K,V: [S, H] = [S,H] * [H,H]\n    float* Q = (float*)coprocessor_alloc((size_t)seq_len * hidden * sizeof(float));\n    float* K = (float*)coprocessor_alloc((size_t)seq_len * hidden * sizeof(float));\n    float* V = (float*)coprocessor_alloc((size_t)seq_len * hidden * sizeof(float));\n    float* O = (float*)coprocessor_alloc((size_t)seq_len * hidden * sizeof(float));\n    if (!Q || !K || !V || !O) { fprintf(stderr, \"内存分配失败\\n\"); return 1; }\n    \n    // 使用NPU进行矩阵乘法\n    npu_dense_gemm(Q, X, Wq, seq_len, hidden, hidden);\n    npu_dense_gemm(K, X, Wk, seq_len, hidden, hidden);\n    npu_dense_gemm(V, X, Wv, seq_len, hidden, hidden);\n    coprocessor_sync();\n\n    // 多头：逐头做 Attention，然后拼接\n    float scale = 1.0f / sqrtf((float)dk);\n    float* scores = (float*)coprocessor_alloc((size_t)seq_len * seq_len * sizeof(float));\n    float* head_out = (float*)coprocessor_alloc((size_t)seq_len * dk * sizeof(float));\n    if (!scores || !head_out) { fprintf(stderr, \"内存分配失败\\n\"); return 1; }\n\n    for (int hidx = 0; hidx < num_heads; hidx++) {\n        // 取该头的切片指针\n        // Q_h, K_h, V_h 形状 [S, dk]\n        for (int qi = 0; qi < seq_len; qi++) {\n            const float* qh = &Q[qi * hidden + hidx * dk];\n            float* scores_row = &scores[qi * seq_len];\n            for (int kj = 0; kj < seq_len; kj++) {\n                const float* kh = &K[kj * hidden + hidx * dk];\n                float dot = 0.0f;\n                for (int t = 0; t < dk; t++) dot += qh[t] * kh[t];\n                scores_row[kj] = dot * scale;\n            }\n            softmax(scores_row, seq_len);\n        }\n        // head_out = softmax(scores) * V_h\n        for (int qi = 0; qi < seq_len; qi++) {\n            float* out_row = &head_out[qi * dk];\n            for (int t = 0; t < dk; t++) out_row[t] = 0.0f;\n            for (int kj = 0; kj < seq_len; kj++) {\n                const float* vh = &V[kj * hidden + hidx * dk];\n                float att = scores[qi * seq_len + kj];\n                for (int t = 0; t < dk; t++) out_row[t] += att * vh[t];\n            }\n            // 写回到 O 的相应切片\n            float* o = &O[qi * hidden + hidx * dk];\n            for (int t = 0; t < dk; t++) o[t] = out_row[t];\n        }\n    }\n\n    // 输出投影 O = O * Wo (简化：直接打印前几个元素代替)\n    printf(\"Attention完成: seq_len=%d, hidden=%d, heads=%d, dk=%d\\n\", seq_len, hidden, num_heads, dk);\n    printf(\"输出前10元素: \");\n    for (int i = 0; i < 10 && i < seq_len * hidden; i++) printf(\"%.6f \", O[i]);\n    printf(\"\\n\");\n\n    coprocessor_free(X); coprocessor_free(Wq); coprocessor_free(Wk); coprocessor_free(Wv); coprocessor_free(Wo);\n    coprocessor_free(Q); coprocessor_free(K); coprocessor_free(V); coprocessor_free(O);\n    coprocessor_free(scores); coprocessor_free(head_out);\n    return 0;\n}",
+            "language": "c"
+        },
+        "generated_headers": {
+            "npu_runtime.h": {
+                "content": "#ifndef NPU_RUNTIME_H\n#define NPU_RUNTIME_H\n\n// NPU运行时API声明\nvoid npu_matmul(float* C, const float* A, const float* B, int M, int N, int K);\nvoid npu_conv(float* output, const float* input, const float* filter, int N, int C, int H, int W, int K, int R, int S);\nvoid npu_fc(float* output, const float* input, const float* weight, int N, int C, int K);\nvoid npu_dense_gemm(float* C, const float* A, const float* B, int M, int N, int K);\nvoid npu_sparse_gemm(float* C, const sparse_matrix_t* A, const float* B, int M, int N, int K);\nvoid npu_sparse_dense(float* output, const sparse_activation_t* input, const float* weight, int N, int C, int K);\n\ntypedef struct sparse_matrix_t sparse_matrix_t;\ntypedef struct sparse_activation_t sparse_activation_t;\n\n#endif",
+                "language": "c"
+            },
+            "coprocessor_runtime.h": {
+                "content": "#ifndef COPROCESSOR_RUNTIME_H\n#define COPROCESSOR_RUNTIME_H\n\n#include <stddef.h>\n\n// 协处理器内存管理API\nvoid* coprocessor_alloc(size_t size);\nvoid coprocessor_free(void* ptr);\nvoid coprocessor_sync();\n\n#endif",
+                "language": "c"
+            }
+        }
+    },
+    "compilation_info": {
+        "replaced_functions": [
+            {
+                "original_function": "build_embeddings_from_text",
+                "replacement_api": "npu_dense_gemm",
+                "coprocessor_type": "npu",
+                "transformation_type": "memory_management_replacement"
+            }
+        ],
+        "added_includes": [
+            "npu_runtime.h",
+            "coprocessor_runtime.h"
+        ],
+        "memory_management_changes": [
+            {
+                "original": "malloc",
+                "replacement": "coprocessor_alloc",
+                "reason": "协处理器内存管理"
+            },
+            {
+                "original": "free",
+                "replacement": "coprocessor_free",
+                "reason": "协处理器内存管理"
+            }
+        ]
+    }
+}

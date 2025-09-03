@@ -1,0 +1,21 @@
+{
+    "partition_solution": {
+        "solution_id": "sol_001",
+        "coprocessor_functions": [
+            {
+                "function_name": "matrix_multiply",
+                "coprocessor_type": "npu"
+            }
+        ]
+    },
+    "source_code_files": {
+        "main.c": {
+            "content": "#include <stdio.h>\n#include <stdlib.h>\n\nvoid matrix_multiply(float* A, float* B, float* C, int M, int N, int K) {\n  for(int i = 0; i < M; i++) {\n    for(int j = 0; j < N; j++) {\n      float sum = 0.0f;\n      for(int k = 0; k < K; k++) {\n        sum += A[i*K + k] * B[k*N + j];\n      }\n      C[i*N + j] = sum;\n    }\n  }\n}\n\nvoid data_preprocessing(float* data, int size) {\n  // 数据预处理逻辑\n  for(int i = 0; i < size; i++) {\n    data[i] = data[i] * 2.0f;\n  }\n}\n\nvoid result_postprocessing(float* result, int size) {\n  // 结果后处理逻辑\n  for(int i = 0; i < size; i++) {\n    result[i] = result[i] + 1.0f;\n  }\n}\n\nint main() {\n  const int M = 1024, N = 512, K = 1024;\n  float *A = malloc(M * K * sizeof(float));\n  float *B = malloc(K * N * sizeof(float));\n  float *C = malloc(M * N * sizeof(float));\n\n  // 初始化矩阵\n  for(int i = 0; i < M * K; i++) A[i] = 1.0f;\n  for(int i = 0; i < K * N; i++) B[i] = 1.0f;\n\n  // 数据预处理\n  data_preprocessing(A, M * K);\n  data_preprocessing(B, K * N);\n\n  // 矩阵乘法\n  matrix_multiply(A, B, C, M, N, K);\n\n  // 结果后处理\n  result_postprocessing(C, M * N);\n\n  // 输出结果\n  printf(\"Result: %f\\n\", C[0]);\n\n  free(A); free(B); free(C);\n  return 0;\n}",
+            "language": "c"
+        },
+        "utils.h": {
+            "content": "#ifndef UTILS_H\n#define UTILS_H\n\nvoid data_preprocessing(float* data, int size);\nvoid result_postprocessing(float* result, int size);\n\n#endif",
+            "language": "c"
+        }
+    }
+}
