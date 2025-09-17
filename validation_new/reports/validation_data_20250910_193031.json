@@ -1,0 +1,185 @@
+{
+  "timestamp": "20250910_193031",
+  "compile_results": {
+    "test_10_gelu": {
+      "file": "data/output_20250910_184501/test_10_gelu.c",
+      "compile_success": false,
+      "compile_error": "data/output_20250910_184501/test_10_gelu.c:6:10: fatal error: 'npu_runtime.h' file not found\n    6 | #include \"npu_runtime.h\"\n      |          ^~~~~~~~~~~~~~~\n1 error generated.\n",
+      "run_success": false,
+      "stdout": "",
+      "stderr": "",
+      "executable": null
+    },
+    "test_11_gelu": {
+      "file": "data/output_20250910_184501/test_11_gelu.c",
+      "compile_success": false,
+      "compile_error": "data/output_20250910_184501/test_11_gelu.c:7:10: fatal error: 'npu_runtime.h' file not found\n    7 | #include \"npu_runtime.h\"\n      |          ^~~~~~~~~~~~~~~\n1 error generated.\n",
+      "run_success": false,
+      "stdout": "",
+      "stderr": "",
+      "executable": null
+    },
+    "test_12_gelu": {
+      "file": "data/output_20250910_184501/test_12_gelu.c",
+      "compile_success": false,
+      "compile_error": "data/output_20250910_184501/test_12_gelu.c:6:10: fatal error: 'npu_runtime.h' file not found\n    6 | #include \"npu_runtime.h\"\n      |          ^~~~~~~~~~~~~~~\n1 error generated.\n",
+      "run_success": false,
+      "stdout": "",
+      "stderr": "",
+      "executable": null
+    },
+    "test_13_layernorm": {
+      "file": "data/output_20250910_184501/test_13_layernorm.c",
+      "compile_success": false,
+      "compile_error": "data/output_20250910_184501/test_13_layernorm.c:6:10: fatal error: 'npu_runtime.h' file not found\n    6 | #include \"npu_runtime.h\"\n      |          ^~~~~~~~~~~~~~~\n1 error generated.\n",
+      "run_success": false,
+      "stdout": "",
+      "stderr": "",
+      "executable": null
+    },
+    "test_14_layernorm": {
+      "file": "data/output_20250910_184501/test_14_layernorm.c",
+      "compile_success": false,
+      "compile_error": "data/output_20250910_184501/test_14_layernorm.c:6:10: fatal error: 'npu_runtime.h' file not found\n    6 | #include \"npu_runtime.h\"\n      |          ^~~~~~~~~~~~~~~\n1 error generated.\n",
+      "run_success": false,
+      "stdout": "",
+      "stderr": "",
+      "executable": null
+    },
+    "test_15_layernorm": {
+      "file": "data/output_20250910_184501/test_15_layernorm.c",
+      "compile_success": false,
+      "compile_error": "data/output_20250910_184501/test_15_layernorm.c:6:10: fatal error: 'npu_runtime.h' file not found\n    6 | #include \"npu_runtime.h\"\n      |          ^~~~~~~~~~~~~~~\n1 error generated.\n",
+      "run_success": false,
+      "stdout": "",
+      "stderr": "",
+      "executable": null
+    },
+    "test_16_conv": {
+      "file": "data/output_20250910_184501/test_16_conv.c",
+      "compile_success": false,
+      "compile_error": "data/output_20250910_184501/test_16_conv.c:6:10: fatal error: 'npu_runtime.h' file not found\n    6 | #include \"npu_runtime.h\"\n      |          ^~~~~~~~~~~~~~~\n1 error generated.\n",
+      "run_success": false,
+      "stdout": "",
+      "stderr": "",
+      "executable": null
+    },
+    "test_17_attention": {
+      "file": "data/output_20250910_184501/test_17_attention.c",
+      "compile_success": false,
+      "compile_error": "data/output_20250910_184501/test_17_attention.c:5:10: fatal error: 'npu_runtime.h' file not found\n    5 | #include \"npu_runtime.h\"\n      |          ^~~~~~~~~~~~~~~\n1 error generated.\n",
+      "run_success": false,
+      "stdout": "",
+      "stderr": "",
+      "executable": null
+    },
+    "test_18_gelu": {
+      "file": "data/output_20250910_184501/test_18_gelu.c",
+      "compile_success": false,
+      "compile_error": "data/output_20250910_184501/test_18_gelu.c:5:10: fatal error: 'npu_runtime.h' file not found\n    5 | #include \"npu_runtime.h\"\n      |          ^~~~~~~~~~~~~~~\n1 error generated.\n",
+      "run_success": false,
+      "stdout": "",
+      "stderr": "",
+      "executable": null
+    },
+    "test_19_gemm": {
+      "file": "data/output_20250910_184501/test_19_gemm.c",
+      "compile_success": false,
+      "compile_error": "data/output_20250910_184501/test_19_gemm.c:5:10: fatal error: 'npu_runtime.h' file not found\n    5 | #include \"npu_runtime.h\"\n      |          ^~~~~~~~~~~~~~~\n1 error generated.\n",
+      "run_success": false,
+      "stdout": "",
+      "stderr": "",
+      "executable": null
+    },
+    "test_1_gemm": {
+      "file": "data/output_20250910_184501/test_1_gemm.c",
+      "compile_success": false,
+      "compile_error": "data/output_20250910_184501/test_1_gemm.c:6:10: fatal error: 'npu_runtime.h' file not found\n    6 | #include \"npu_runtime.h\"\n      |          ^~~~~~~~~~~~~~~\n1 error generated.\n",
+      "run_success": false,
+      "stdout": "",
+      "stderr": "",
+      "executable": null
+    },
+    "test_20_layernorm": {
+      "file": "data/output_20250910_184501/test_20_layernorm.c",
+      "compile_success": false,
+      "compile_error": "data/output_20250910_184501/test_20_layernorm.c:4:10: fatal error: 'npu_runtime.h' file not found\n    4 | #include \"npu_runtime.h\"\n      |          ^~~~~~~~~~~~~~~\n1 error generated.\n",
+      "run_success": false,
+      "stdout": "",
+      "stderr": "",
+      "executable": null
+    },
+    "test_2_gemm": {
+      "file": "data/output_20250910_184501/test_2_gemm.c",
+      "compile_success": false,
+      "compile_error": "data/output_20250910_184501/test_2_gemm.c:6:10: fatal error: 'npu_runtime.h' file not found\n    6 | #include \"npu_runtime.h\"\n      |          ^~~~~~~~~~~~~~~\n1 error generated.\n",
+      "run_success": false,
+      "stdout": "",
+      "stderr": "",
+      "executable": null
+    },
+    "test_3_gemm": {
+      "file": "data/output_20250910_184501/test_3_gemm.c",
+      "compile_success": false,
+      "compile_error": "data/output_20250910_184501/test_3_gemm.c:6:10: fatal error: 'npu_runtime.h' file not found\n    6 | #include \"npu_runtime.h\"\n      |          ^~~~~~~~~~~~~~~\n1 error generated.\n",
+      "run_success": false,
+      "stdout": "",
+      "stderr": "",
+      "executable": null
+    },
+    "test_4_conv": {
+      "file": "data/output_20250910_184501/test_4_conv.c",
+      "compile_success": false,
+      "compile_error": "data/output_20250910_184501/test_4_conv.c:6:10: fatal error: 'npu_runtime.h' file not found\n    6 | #include \"npu_runtime.h\"\n      |          ^~~~~~~~~~~~~~~\n1 error generated.\n",
+      "run_success": false,
+      "stdout": "",
+      "stderr": "",
+      "executable": null
+    },
+    "test_5_conv": {
+      "file": "data/output_20250910_184501/test_5_conv.c",
+      "compile_success": false,
+      "compile_error": "data/output_20250910_184501/test_5_conv.c:6:10: fatal error: 'npu_runtime.h' file not found\n    6 | #include \"npu_runtime.h\"\n      |          ^~~~~~~~~~~~~~~\n1 error generated.\n",
+      "run_success": false,
+      "stdout": "",
+      "stderr": "",
+      "executable": null
+    },
+    "test_6_conv": {
+      "file": "data/output_20250910_184501/test_6_conv.c",
+      "compile_success": false,
+      "compile_error": "data/output_20250910_184501/test_6_conv.c:6:10: fatal error: 'npu_runtime.h' file not found\n    6 | #include \"npu_runtime.h\"\n      |          ^~~~~~~~~~~~~~~\n1 error generated.\n",
+      "run_success": false,
+      "stdout": "",
+      "stderr": "",
+      "executable": null
+    }
+  },
+  "numerical_results": {},
+  "error_analysis": {
+    "compilation_errors": [
+      "test_10_gelu: 编译错误 - data/output_20250910_184501/test_10_gelu.c:6:10: fatal error: 'npu_runtime.h' file not found\n    6 |...",
+      "test_11_gelu: 编译错误 - data/output_20250910_184501/test_11_gelu.c:7:10: fatal error: 'npu_runtime.h' file not found\n    7 |...",
+      "test_12_gelu: 编译错误 - data/output_20250910_184501/test_12_gelu.c:6:10: fatal error: 'npu_runtime.h' file not found\n    6 |...",
+      "test_13_layernorm: 编译错误 - data/output_20250910_184501/test_13_layernorm.c:6:10: fatal error: 'npu_runtime.h' file not found\n  ...",
+      "test_14_layernorm: 编译错误 - data/output_20250910_184501/test_14_layernorm.c:6:10: fatal error: 'npu_runtime.h' file not found\n  ...",
+      "test_15_layernorm: 编译错误 - data/output_20250910_184501/test_15_layernorm.c:6:10: fatal error: 'npu_runtime.h' file not found\n  ...",
+      "test_16_conv: 编译错误 - data/output_20250910_184501/test_16_conv.c:6:10: fatal error: 'npu_runtime.h' file not found\n    6 |...",
+      "test_17_attention: 编译错误 - data/output_20250910_184501/test_17_attention.c:5:10: fatal error: 'npu_runtime.h' file not found\n  ...",
+      "test_18_gelu: 编译错误 - data/output_20250910_184501/test_18_gelu.c:5:10: fatal error: 'npu_runtime.h' file not found\n    5 |...",
+      "test_19_gemm: 编译错误 - data/output_20250910_184501/test_19_gemm.c:5:10: fatal error: 'npu_runtime.h' file not found\n    5 |...",
+      "test_1_gemm: 编译错误 - data/output_20250910_184501/test_1_gemm.c:6:10: fatal error: 'npu_runtime.h' file not found\n    6 | ...",
+      "test_20_layernorm: 编译错误 - data/output_20250910_184501/test_20_layernorm.c:4:10: fatal error: 'npu_runtime.h' file not found\n  ...",
+      "test_2_gemm: 编译错误 - data/output_20250910_184501/test_2_gemm.c:6:10: fatal error: 'npu_runtime.h' file not found\n    6 | ...",
+      "test_3_gemm: 编译错误 - data/output_20250910_184501/test_3_gemm.c:6:10: fatal error: 'npu_runtime.h' file not found\n    6 | ...",
+      "test_4_conv: 编译错误 - data/output_20250910_184501/test_4_conv.c:6:10: fatal error: 'npu_runtime.h' file not found\n    6 | ...",
+      "test_5_conv: 编译错误 - data/output_20250910_184501/test_5_conv.c:6:10: fatal error: 'npu_runtime.h' file not found\n    6 | ...",
+      "test_6_conv: 编译错误 - data/output_20250910_184501/test_6_conv.c:6:10: fatal error: 'npu_runtime.h' file not found\n    6 | ..."
+    ],
+    "runtime_errors": [],
+    "numerical_errors": [],
+    "missing_npu_apis": [],
+    "memory_errors": [],
+    "logic_errors": []
+  }
+}

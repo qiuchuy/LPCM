@@ -1,0 +1,18 @@
+{
+    "transformed_source": {
+        "main_transformed.c": {
+            "content": "// File: test_1_gemm.c\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include \"npu_runtime.h\"\n#include \"coprocessor_runtime.h\"\n\n// GEMM算子实现 - 使用NPU优化\nvoid gemm_operation(float* A, float* B, float* C, \n                    int M, int N, int K, \n                    float alpha, float beta) {\n    // C = alpha * A * B + beta * C\n    \n    // 初始化输出矩阵C\n    if (beta != 0.0f) {\n        for (int i = 0; i < M * N; i++) {\n            C[i] = beta * C[i];\n        }\n    } else {\n        memset(C, 0, M * N * sizeof(float));\n    }\n    \n    // 使用NPU执行矩阵乘法\n    npu_dense_gemm(C, A, B, M, N, K);\n    coprocessor_sync();\n    \n    // 应用alpha缩放因子\n    if (alpha != 1.0f) {\n        for (int i = 0; i < M * N; i++) {\n            C[i] = alpha * C[i];\n        }\n    }\n}\n\n// 测试函数\nint main() {\n    // 定义矩阵维度\n    int M = 128, N = 128, K = 128;\n    \n    // 使用协处理器内存分配\n    float* A = (float*)coprocessor_alloc(M * K * sizeof(float));\n    float* B = (float*)coprocessor_alloc(K * N * sizeof(float));\n    float* C = (float*)coprocessor_alloc(M * N * sizeof(float));\n    \n    // 初始化输入矩阵\n    for (int i = 0; i < M * K; i++) {\n        A[i] = (float)rand() / RAND_MAX;\n    }\n    for (int i = 0; i < K * N; i++) {\n        B[i] = (float)rand() / RAND_MAX;\n    }\n    \n    // 执行GEMM运算\n    gemm_operation(A, B, C, M, N, K, 1.0f, 0.0f);\n    \n    // 输出结果示例\n    printf(\"GEMM运算完成: %dx%d * %dx%d = %dx%d\\n\", M, K, K, N, M, N);\n    printf(\"结果矩阵C的前5个元素: \");\n    for (int i = 0; i < 5; i++) {\n        printf(\"%.6f \", C[i]);\n    }\n    printf(\"\\n\");\n    \n    // 释放协处理器内存\n    coprocessor_free(A);\n    coprocessor_free(B);\n    coprocessor_free(C);\n    \n    return 0;\n}",
+            "language": "c"
+        }
+    },
+    "generated_headers": {
+        "npu_runtime.h": {
+            "content": "#ifndef NPU_RUNTIME_H\n#define NPU_RUNTIME_H\n\n// NPU运行时API声明\nvoid npu_matmul(float* C, const float* A, const float* B, int M, int N, int K);\nvoid npu_conv(float* output, const float* input, const float* filter, int N, int C, int H, int W, int K, int R, int S);\nvoid npu_fc(float* output, const float* input, const float* weight, int N, int C, int K);\nvoid npu_dense_gemm(float* C, const float* A, const float* B, int M, int N, int K);\nvoid npu_sparse_gemm(float* C, const void* A, const float* B, int M, int N, int K);\nvoid npu_sparse_dense(float* output, const void* input, const float* weight, int N, int C, int K);\n\n#endif",
+            "language": "c"
+        },
+        "coprocessor_runtime.h": {
+            "content": "#ifndef COPROCESSOR_RUNTIME_H\n#define COPROCESSOR_RUNTIME_H\n\n#include <stddef.h>\n\n// 协处理器内存管理API\nvoid* coprocessor_alloc(size_t size);\nvoid coprocessor_free(void* ptr);\nvoid coprocessor_sync();\n\n#endif",
+            "language": "c"
+        }
+    }
+}

@@ -5,6 +5,10 @@
             {
                 "function_name": "gelu_vectorized",
                 "coprocessor_type": "npu"
+            },
+            {
+                "function_name": "gelu_fast",
+                "coprocessor_type": "npu"
             }
         ]
     },

@@ -14,9 +14,9 @@ void conv2d_basic(float* input, float* weight, float* bias, float* output,
     int out_height = (height + 2 * padding - kernel_size) / stride + 1;
     int out_width = (width + 2 * padding - kernel_size) / stride + 1;
     
-    // 使用NPU卷积算子
-    npu_conv(output, input, weight, batch_size, in_channels, height, width, 
-             out_channels, kernel_size, kernel_size);
+    // 使用NPU卷积算子（带padding支持）
+    npu_conv_with_padding(output, input, weight, batch_size, in_channels, height, width, 
+                         out_channels, kernel_size, kernel_size, padding, stride);
     
     // 同步协处理器
     coprocessor_sync();

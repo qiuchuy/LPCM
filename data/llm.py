@@ -67,7 +67,7 @@ You are a code transformation expert. Your task is to transform C source code to
 Input source code:
 {source_code_content}
 
-Functions to be transformed to NPU:
+Functions that need to be optimized with NPU:
 {function_names}
 
 Available NPU templates:

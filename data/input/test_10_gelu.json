@@ -5,6 +5,10 @@
             {
                 "function_name": "gelu_forward",
                 "coprocessor_type": "npu"
+            },
+            {
+                "function_name": "gelu",
+                "coprocessor_type": "npu"
             }
         ]
     },

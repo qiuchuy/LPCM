@@ -5,6 +5,26 @@
             {
                 "function_name": "generate_synthetic_image_hw3",
                 "coprocessor_type": "npu"
+            },
+            {
+                "function_name": "resize_nearest_hw3",
+                "coprocessor_type": "npu"
+            },
+            {
+                "function_name": "center_crop_hw3",
+                "coprocessor_type": "npu"
+            },
+            {
+                "function_name": "normalize_hw3_0_1_inplace",
+                "coprocessor_type": "npu"
+            },
+            {
+                "function_name": "flatten_hw3_to_vec",
+                "coprocessor_type": "npu"
+            },
+            {
+                "function_name": "gemm_nn",
+                "coprocessor_type": "npu"
             }
         ]
     },

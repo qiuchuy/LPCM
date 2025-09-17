@@ -1,0 +1,279 @@
+{
+  "timestamp": "20250910_190430",
+  "compile_results": {
+    "test_10_gelu": {
+      "file": "data/output_20250820_193335/test_10_gelu.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": true,
+      "stdout": "GELU激活函数测试完成，输入大小: 1024\n输入值 -> GELU输出值:\nGELU(-3.000) = -2.999953\nGELU(-2.211) = -2.210773\nGELU(1.534) = 1.533632\nGELU(-0.248) = -0.248099\nGELU(0.197) = 0.196603\nGELU(-1.686) = -1.686245\nGELU(-2.718) = -2.717732\nGELU(1.073) = 1.073188\nGELU(1.076) = 1.075778\nGELU(2.608) = 2.608158\n\n特殊值测试:\nGELU(0.0) = 0.000000\nGELU(1.0) = 0.841192\nGELU(-1.0) = -0.158808\nGELU(2.0) = 1.954598\nGELU(-2.0) = -0.045402\n",
+      "stderr": "",
+      "executable": "validation/build/test_10_gelu"
+    },
+    "test_11_gelu": {
+      "file": "data/output_20250820_193335/test_11_gelu.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": false,
+      "stdout": "",
+      "stderr": "运行超时",
+      "executable": "validation/build/test_11_gelu"
+    },
+    "test_12_gelu": {
+      "file": "data/output_20250820_193335/test_12_gelu.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": true,
+      "stdout": "批量GELU激活函数测试完成\n批次大小: 2, 通道数: 64, 高度: 16, 宽度: 16\n总元素数: 32768\n\n前10个元素的结果:\n索引\t输入值\t\tGELU输出\t残差值\t\tGELU+残差\n0\t-2.0000\t\t-0.045405\t\t-0.7369\t\t-0.782329\n1\t1.0224\t\t0.865533\t\t-0.0827\t\t0.782833\n2\t0.1311\t\t0.072368\t\t-0.5621\t\t-0.489713\n3\t-1.8118\t\t-0.063483\t\t0.3577\t\t0.294246\n4\t0.7172\t\t0.547418\t\t0.8694\t\t1.416804\n5\t-0.4660\t\t-0.149415\t\t0.0388\t\t-0.110582\n6\t1.3239\t\t1.200808\t\t-0.9309\t\t0.269953\n7\t-1.7862\t\t-0.066230\t\t0.0594\t\t-0.006830\n8\t0.6846\t\t0.515588\t\t-0.9846\t\t-0.469016\n9\t-0.4663\t\t-0.149468\t\t-0.8663\t\t-1.015784\n\n残差连接验证:\n元素0: 期望值=-0.782329, 实际值=-0.782329, 差异=0.00000000\n元素1: 期望值=0.782833, 实际值=0.782833, 差异=0.00000000\n元素2: 期望值=-0.489713, 实际值=-0.489713, 差异=0.00000000\n元素3: 期望值=0.294246, 实际值=0.294246, 差异=0.00000000\n元素4: 期望值=1.416804, 实际值=1.416804, 差异=0.00000000\n",
+      "stderr": "",
+      "executable": "validation/build/test_12_gelu"
+    },
+    "test_13_layernorm": {
+      "file": "data/output_20250820_193335/test_13_layernorm.c",
+      "compile_success": false,
+      "compile_error": "In file included from data/output_20250820_193335/test_13_layernorm.c:6:\ndata/output_20250820_193335/npu_runtime.h:50:64: warning: unused parameter 'N' [-Wunused-parameter]\n   50 | static inline size_t idx_input(int n, int c, int h, int w, int N, int C, int H, int W) {\n      |                                                                ^\ndata/output_20250820_193335/npu_runtime.h:53:65: warning: unused parameter 'K' [-Wunused-parameter]\n   53 | static inline size_t idx_filter(int k, int c, int r, int s, int K, int C, int R, int S) {\n      |                                                                 ^\ndata/output_20250820_193335/npu_runtime.h:56:67: warning: unused parameter 'N' [-Wunused-parameter]\n   56 | static inline size_t idx_output(int n, int k, int oh, int ow, int N, int K, int Ho, int Wo) {\n      |                                                                   ^\ndata/output_20250820_193335/test_13_layernorm.c:14:5: error: call to undeclared function 'npu_layernorm'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]\n   14 |     npu_layernorm(output, input, weight, bias, batch_size, seq_len, hidden_size, epsilon);\n      |     ^\n3 warnings and 1 error generated.\n",
+      "run_success": false,
+      "stdout": "",
+      "stderr": "",
+      "executable": null
+    },
+    "test_14_layernorm": {
+      "file": "data/output_20250820_193335/test_14_layernorm.c",
+      "compile_success": false,
+      "compile_error": "In file included from data/output_20250820_193335/test_14_layernorm.c:6:\ndata/output_20250820_193335/npu_runtime.h:50:64: warning: unused parameter 'N' [-Wunused-parameter]\n   50 | static inline size_t idx_input(int n, int c, int h, int w, int N, int C, int H, int W) {\n      |                                                                ^\ndata/output_20250820_193335/npu_runtime.h:53:65: warning: unused parameter 'K' [-Wunused-parameter]\n   53 | static inline size_t idx_filter(int k, int c, int r, int s, int K, int C, int R, int S) {\n      |                                                                 ^\ndata/output_20250820_193335/npu_runtime.h:56:67: warning: unused parameter 'N' [-Wunused-parameter]\n   56 | static inline size_t idx_output(int n, int k, int oh, int ow, int N, int K, int Ho, int Wo) {\n      |                                                                   ^\ndata/output_20250820_193335/test_14_layernorm.c:14:5: error: call to undeclared function 'npu_layernorm'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]\n   14 |     npu_layernorm(output, input, weight, bias, batch_size, seq_len, hidden_size, epsilon);\n      |     ^\n3 warnings and 1 error generated.\n",
+      "run_success": false,
+      "stdout": "",
+      "stderr": "",
+      "executable": null
+    },
+    "test_15_layernorm": {
+      "file": "data/output_20250820_193335/test_15_layernorm.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": true,
+      "stdout": "批量LayerNorm算子测试完成\n批次大小: 8, 序列长度: 32, 隐藏层大小: 256\n总元素数: 65536\n\n残差连接验证 (第一个序列位置):\n原始输入 - 均值: -0.057095, 方差: 3.135396\n\n前8个元素的值:\n索引\t输入值\t\t残差值\t\t标准输出\t残差输出\n0\t-3.0000\t\t-0.7369\t\t0.000000\t\t-1.924445\n1\t1.5336\t\t-0.0827\t\t0.000000\t\t0.875581\n2\t0.1966\t\t-0.5621\t\t0.000000\t\t-0.444588\n3\t-2.7177\t\t0.3577\t\t0.000000\t\t-1.268071\n4\t1.0758\t\t0.8694\t\t0.000000\t\t1.544057\n5\t-0.6990\t\t0.0388\t\t0.000000\t\t-0.643746\n6\t1.9858\t\t-0.9309\t\t0.000000\t\t0.526428\n7\t-2.6792\t\t0.0594\t\t0.000000\t\t-1.714382\n",
+      "stderr": "",
+      "executable": "validation/build/test_15_layernorm"
+    },
+    "test_16_conv": {
+      "file": "data/output_20250820_193335/test_16_conv.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": true,
+      "stdout": "Conv完成: NCHW 1x3x224x224 -> 1x16x224x224 (K=3,S=1,P=1)\n输出前10元素: -0.003193 -0.006951 -0.010709 -0.014467 -0.018225 -0.021615 -0.027232 -0.033256 -0.037014 -0.040772 \n",
+      "stderr": "",
+      "executable": "validation/build/test_16_conv"
+    },
+    "test_17_attention": {
+      "file": "data/output_20250820_193335/test_17_attention.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": true,
+      "stdout": "Attention完成: seq_len=128, hidden=256, heads=8, dk=32\n输出前10元素: -0.955454 -0.346909 -0.939692 0.396198 -1.879786 -0.126748 0.913832 -0.834293 1.097362 0.391737 \n",
+      "stderr": "",
+      "executable": "validation/build/test_17_attention"
+    },
+    "test_18_gelu": {
+      "file": "data/output_20250820_193335/test_18_gelu.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": true,
+      "stdout": "GELU完成: 输入形状 [1,128,128], 元素数 16384\n输出前10元素: -0.003638 -0.029628 1.437480 -0.099744 0.113623 -0.077496 -0.008459 0.921054 0.923901 2.596753 \n",
+      "stderr": "",
+      "executable": "validation/build/test_18_gelu"
+    },
+    "test_19_gemm": {
+      "file": "data/output_20250820_193335/test_19_gemm.c",
+      "compile_success": false,
+      "compile_error": "In file included from data/output_20250820_193335/test_19_gemm.c:5:\ndata/output_20250820_193335/npu_runtime.h:50:64: warning: unused parameter 'N' [-Wunused-parameter]\n   50 | static inline size_t idx_input(int n, int c, int h, int w, int N, int C, int H, int W) {\n      |                                                                ^\ndata/output_20250820_193335/npu_runtime.h:53:65: warning: unused parameter 'K' [-Wunused-parameter]\n   53 | static inline size_t idx_filter(int k, int c, int r, int s, int K, int C, int R, int S) {\n      |                                                                 ^\ndata/output_20250820_193335/npu_runtime.h:56:67: warning: unused parameter 'N' [-Wunused-parameter]\n   56 | static inline size_t idx_output(int n, int k, int oh, int ow, int N, int K, int Ho, int Wo) {\n      |                                                                   ^\ndata/output_20250820_193335/test_19_gemm.c:11:5: error: call to undeclared function 'npu_synthetic_image'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]\n   11 |     npu_synthetic_image(img_hw3, h, w);\n      |     ^\n3 warnings and 1 error generated.\n",
+      "run_success": false,
+      "stdout": "",
+      "stderr": "",
+      "executable": null
+    },
+    "test_1_gemm": {
+      "file": "data/output_20250820_193335/test_1_gemm.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": true,
+      "stdout": "GEMM运算完成: 128x128 * 128x128 = 128x128\n结果矩阵C的前5个元素: 28.261230 31.272228 33.010250 28.349899 32.319031 \n",
+      "stderr": "",
+      "executable": "validation/build/test_1_gemm"
+    },
+    "test_20_layernorm": {
+      "file": "data/output_20250820_193335/test_20_layernorm.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": true,
+      "stdout": "LayerNorm完成: 形状 [1,128,128], eps=1.0e-05\n输出前10元素: -1.210171 -1.095057 0.538074 -0.131959 0.112661 -0.553106 -1.095388 0.461078 0.785332 1.068550 \n",
+      "stderr": "",
+      "executable": "validation/build/test_20_layernorm"
+    },
+    "test_2_gemm": {
+      "file": "data/output_20250820_193335/test_2_gemm.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": true,
+      "stdout": "优化GEMM运算完成: 256x256 * 256x256 = 256x256\n结果矩阵C的前5个元素: 65.830315 60.382401 66.262764 60.524006 71.612679 \n",
+      "stderr": "",
+      "executable": "validation/build/test_2_gemm"
+    },
+    "test_3_gemm": {
+      "file": "data/output_20250820_193335/test_3_gemm.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": true,
+      "stdout": "批量GEMM运算完成: 批次大小=4, 64x64 * 64x64 = 64x64\n批次0 - 结果矩阵C的前3个元素: 15.659630 14.228271 17.274132 \n批次1 - 结果矩阵C的前3个元素: 14.724544 14.532043 13.894650 \n批次2 - 结果矩阵C的前3个元素: 15.114898 17.350098 13.068871 \n批次3 - 结果矩阵C的前3个元素: 13.408009 13.793400 16.272512 \n",
+      "stderr": "",
+      "executable": "validation/build/test_3_gemm"
+    },
+    "test_4_conv": {
+      "file": "data/output_20250820_193335/test_4_conv.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": true,
+      "stdout": "卷积运算完成: 1x3x32x32 -> 1x16x32x32\n输出特征图的前5个元素: 3.339249 5.368524 5.020450 5.439578 5.823371 \n",
+      "stderr": "",
+      "executable": "validation/build/test_4_conv"
+    },
+    "test_5_conv": {
+      "file": "data/output_20250820_193335/test_5_conv.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": true,
+      "stdout": "深度可分离卷积运算完成: 1x32x16x16 -> 1x64x16x16\n输出特征图的前5个元素: 22.009159 28.313305 28.020466 29.384117 29.906248 \n",
+      "stderr": "",
+      "executable": "validation/build/test_5_conv"
+    },
+    "test_6_conv": {
+      "file": "data/output_20250820_193335/test_6_conv.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": true,
+      "stdout": "分组卷积运算完成: 1x64x16x16 -> 1x128x16x16 (组数=4)\n输出特征图的前5个元素: 137.537125 134.487198 139.291885 136.579025 141.671158 \n",
+      "stderr": "",
+      "executable": "validation/build/test_6_conv"
+    }
+  },
+  "numerical_results": {
+    "test_5_conv": {
+      "test_name": "test_5_conv",
+      "is_valid": true,
+      "max_abs_error": 2.0000000020559128e-06,
+      "max_rel_error": 7.137639535699092e-08,
+      "error_message": ""
+    },
+    "test_1_gemm": {
+      "test_name": "test_1_gemm",
+      "is_valid": true,
+      "max_abs_error": 0.0,
+      "max_rel_error": 0.0,
+      "error_message": ""
+    },
+    "test_4_conv": {
+      "test_name": "test_4_conv",
+      "is_valid": true,
+      "max_abs_error": 0.0,
+      "max_rel_error": 0.0,
+      "error_message": ""
+    },
+    "test_3_gemm": {
+      "test_name": "test_3_gemm",
+      "is_valid": true,
+      "max_abs_error": 0.0,
+      "max_rel_error": 0.0,
+      "error_message": ""
+    },
+    "test_2_gemm": {
+      "test_name": "test_2_gemm",
+      "is_valid": true,
+      "max_abs_error": 2.2999999998774e-05,
+      "max_rel_error": 3.4938298507253603e-07,
+      "error_message": ""
+    },
+    "test_6_conv": {
+      "test_name": "test_6_conv",
+      "is_valid": false,
+      "max_abs_error": 122.025019,
+      "max_rel_error": 7.866437929188983,
+      "error_message": "数值误差超出容忍范围 (abs_tol=1e-05, rel_tol=0.001)"
+    },
+    "test_18_gelu": {
+      "test_name": "test_18_gelu",
+      "is_valid": true,
+      "max_abs_error": 0.0,
+      "max_rel_error": 0.0,
+      "error_message": ""
+    },
+    "test_12_gelu": {
+      "test_name": "test_12_gelu",
+      "is_valid": true,
+      "max_abs_error": 0.0,
+      "max_rel_error": 0.0,
+      "error_message": ""
+    },
+    "test_15_layernorm": {
+      "test_name": "test_15_layernorm",
+      "is_valid": true,
+      "max_abs_error": 0.0,
+      "max_rel_error": 0.0,
+      "error_message": ""
+    },
+    "test_10_gelu": {
+      "test_name": "test_10_gelu",
+      "is_valid": false,
+      "max_abs_error": 2.996315,
+      "max_rel_error": 823.6159978007631,
+      "error_message": "数值误差超出容忍范围 (abs_tol=1e-05, rel_tol=0.001)"
+    },
+    "test_11_gelu": {
+      "test_name": "test_11_gelu",
+      "is_valid": false,
+      "max_abs_error": null,
+      "max_rel_error": null,
+      "error_message": "无法从NPU输出中提取数值"
+    },
+    "test_16_conv": {
+      "test_name": "test_16_conv",
+      "is_valid": false,
+      "max_abs_error": 0.442397,
+      "max_rel_error": 0.9928342197984672,
+      "error_message": "数值误差超出容忍范围 (abs_tol=1e-05, rel_tol=0.001)"
+    },
+    "test_20_layernorm": {
+      "test_name": "test_20_layernorm",
+      "is_valid": true,
+      "max_abs_error": 0.0,
+      "max_rel_error": 0.0,
+      "error_message": ""
+    },
+    "test_17_attention": {
+      "test_name": "test_17_attention",
+      "is_valid": false,
+      "max_abs_error": 2.821634,
+      "max_rel_error": 6.211117573932744,
+      "error_message": "数值误差超出容忍范围 (abs_tol=1e-05, rel_tol=0.001)"
+    }
+  },
+  "error_analysis": {
+    "compilation_errors": [
+      "test_19_gemm: 编译错误 - In file included from data/output_20250820_193335/test_19_gemm.c:5:\ndata/output_20250820_193335/npu_..."
+    ],
+    "runtime_errors": [
+      "test_11_gelu: 运行时错误 - 运行超时..."
+    ],
+    "numerical_errors": [
+      "test_6_conv: 数值精度不足 (最大绝对误差: 1.22e+02)",
+      "test_10_gelu: 数值精度不足 (最大绝对误差: 3.00e+00)",
+      "test_11_gelu: 无法从NPU输出中提取数值",
+      "test_16_conv: 数值精度不足 (最大绝对误差: 4.42e-01)",
+      "test_17_attention: 数值精度不足 (最大绝对误差: 2.82e+00)"
+    ],
+    "missing_npu_apis": [
+      "test_13_layernorm: 缺少npu_layernorm API实现",
+      "test_14_layernorm: 缺少npu_layernorm API实现"
+    ],
+    "memory_errors": [],
+    "logic_errors": []
+  }
+}

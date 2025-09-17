@@ -1,0 +1,18 @@
+{
+    "transformed_source": {
+        "main_transformed.c": {
+            "content": "// File: test_20_layernorm.c\n#include <stdio.h>\n#include <stdlib.h>\n#include <math.h>\n#include \"npu_runtime.h\"\n#include \"coprocessor_runtime.h\"\n\nvoid layer_norm(\n    const float* input,\n    float* output,\n    const float* weight,\n    const float* bias,\n    int n,\n    int s,\n    int h,\n    float epsilon\n) {\n    for (int ni = 0; ni < n; ni++) {\n        for (int si = 0; si < s; si++) {\n            int base = ni * s * h + si * h;\n            float mean = 0.0f;\n            for (int hi = 0; hi < h; hi++) mean += input[base + hi];\n            mean /= (float)h;\n            float var = 0.0f;\n            for (int hi = 0; hi < h; hi++) {\n                float d = input[base + hi] - mean;\n                var += d * d;\n            }\n            var /= (float)h;\n            float inv_std = 1.0f / sqrtf(var + epsilon);\n            for (int hi = 0; hi < h; hi++) {\n                float norm = (input[base + hi] - mean) * inv_std;\n                float y = norm;\n                if (weight) y *= weight[hi];\n                if (bias) y += bias[hi];\n                output[base + hi] = y;\n            }\n        }\n    }\n}\n\nint main() {\n    // 来自 test_20_layernorm 日志：shape=[1,128,128], eps=1e-5\n    int n = 1, s = 128, h = 128;\n    float epsilon = 1e-5f;\n    int elements = n * s * h;\n\n    float* input = (float*)coprocessor_alloc((size_t)elements * sizeof(float));\n    float* output = (float*)coprocessor_alloc((size_t)elements * sizeof(float));\n    float* gamma = (float*)coprocessor_alloc((size_t)h * sizeof(float));\n    float* beta = (float*)coprocessor_alloc((size_t)h * sizeof(float));\n    if (!input || !output || !gamma || !beta) {\n        fprintf(stderr, \"内存分配失败\\n\");\n        return 1;\n    }\n\n    for (int i = 0; i < elements; i++) input[i] = -1.0f + 2.0f * (float)rand() / RAND_MAX;\n    for (int i = 0; i < h; i++) {\n        gamma[i] = 0.5f + (float)rand() / RAND_MAX;\n        beta[i] = -0.1f + 0.2f * (float)rand() / RAND_MAX;\n    }\n\n    layer_norm(input, output, gamma, beta, n, s, h, epsilon);\n    coprocessor_sync();\n\n    printf(\"LayerNorm完成: 形状 [%d,%d,%d], eps=%.1e\\n\", n, s, h, epsilon);\n    printf(\"输出前10元素: \");\n    for (int i = 0; i < 10 && i < elements; i++) printf(\"%.6f \", output[i]);\n    printf(\"\\n\");\n\n    coprocessor_free(input);\n    coprocessor_free(output);\n    coprocessor_free(gamma);\n    coprocessor_free(beta);\n    return 0;\n}",
+            "language": "c"
+        }
+    },
+    "generated_headers": {
+        "npu_runtime.h": {
+            "content": "#ifndef NPU_RUNTIME_H\n#define NPU_RUNTIME_H\n\n// NPU运行时API声明\nvoid npu_matmul(float* C, const float* A, const float* B, int M, int N, int K);\nvoid npu_conv(float* output, const float* input, const float* filter, int N, int C, int H, int W, int K, int R, int S);\nvoid npu_fc(float* output, const float* input, const float* weight, int N, int C, int K);\nvoid npu_dense_gemm(float* C, const float* A, const float* B, int M, int N, int K);\nvoid npu_sparse_gemm(float* C, const void* A, const float* B, int M, int N, int K);\nvoid npu_sparse_dense(float* output, const void* input, const float* weight, int N, int C, int K);\n\n#endif",
+            "language": "c"
+        },
+        "coprocessor_runtime.h": {
+            "content": "#ifndef COPROCESSOR_RUNTIME_H\n#define COPROCESSOR_RUNTIME_H\n\n#include <stddef.h>\n\n// 协处理器内存管理API\nvoid* coprocessor_alloc(size_t size);\nvoid coprocessor_free(void* ptr);\nvoid coprocessor_sync();\n\n#endif",
+            "language": "c"
+        }
+    }
+}

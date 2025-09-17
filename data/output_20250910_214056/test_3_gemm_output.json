@@ -1,0 +1,18 @@
+{
+    "transformed_source": {
+        "main_transformed.c": {
+            "content": "// File: test_3_gemm.c\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include \"npu_runtime.h\"\n#include \"coprocessor_runtime.h\"\n\n// 批量GEMM算子实现（使用NPU）\nvoid batch_gemm(float* A, float* B, float* C, \n                 int batch_size, int M, int N, int K, \n                 float alpha, float beta) {\n    // 对每个批次执行GEMM运算\n    for (int b = 0; b < batch_size; b++) {\n        float* A_batch = A + b * M * K;\n        float* B_batch = B + b * K * N;\n        float* C_batch = C + b * M * N;\n        \n        // 初始化输出矩阵C\n        if (beta != 0.0f) {\n            for (int i = 0; i < M * N; i++) {\n                C_batch[i] = beta * C_batch[i];\n            }\n        } else {\n            memset(C_batch, 0, M * N * sizeof(float));\n        }\n        \n        // 使用NPU执行矩阵乘法\n        npu_dense_gemm(C_batch, A_batch, B_batch, M, N, K);\n    }\n    \n    // 同步协处理器\n    coprocessor_sync();\n}\n\n// 测试函数\nint main() {\n    // 定义参数\n    int batch_size = 4;\n    int M = 64, N = 64, K = 64;\n    \n    // 使用协处理器内存分配\n    float* A = (float*)coprocessor_alloc(batch_size * M * K * sizeof(float));\n    float* B = (float*)coprocessor_alloc(batch_size * K * N * sizeof(float));\n    float* C = (float*)coprocessor_alloc(batch_size * M * N * sizeof(float));\n    \n    // 初始化输入矩阵\n    for (int b = 0; b < batch_size; b++) {\n        for (int i = 0; i < M * K; i++) {\n            A[b * M * K + i] = (float)rand() / RAND_MAX;\n        }\n        for (int i = 0; i < K * N; i++) {\n            B[b * K * N + i] = (float)rand() / RAND_MAX;\n        }\n    }\n    \n    // 执行批量GEMM运算\n    batch_gemm(A, B, C, batch_size, M, N, K, 1.0f, 0.0f);\n    \n    // 输出结果示例\n    printf(\"批量GEMM运算完成: 批次大小=%d, %dx%d * %dx%d = %dx%d\\n\", \n           batch_size, M, K, K, N, M, N);\n    \n    for (int b = 0; b < batch_size; b++) {\n        printf(\"批次%d - 结果矩阵C的前3个元素: \", b);\n        for (int i = 0; i < 3; i++) {\n            printf(\"%.6f \", C[b * M * N + i]);\n        }\n        printf(\"\\n\");\n    }\n    \n    // 释放协处理器内存\n    coprocessor_free(A);\n    coprocessor_free(B);\n    coprocessor_free(C);\n    \n    return 0;\n}",
+            "language": "c"
+        }
+    },
+    "generated_headers": {
+        "npu_runtime.h": {
+            "content": "#ifndef NPU_RUNTIME_H\n#define NPU_RUNTIME_H\n\n// NPU运行时API声明\nvoid npu_matmul(float* C, const float* A, const float* B, int M, int N, int K);\nvoid npu_conv(float* output, const float* input, const float* filter, int N, int C, int H, int W, int K, int R, int S);\nvoid npu_fc(float* output, const float* input, const float* weight, int N, int C, int K);\nvoid npu_dense_gemm(float* C, const float* A, const float* B, int M, int N, int K);\nvoid npu_sparse_gemm(float* C, const sparse_matrix_t* A, const float* B, int M, int N, int K);\nvoid npu_sparse_dense(float* output, const sparse_activation_t* input, const float* weight, int N, int C, int K);\n\n#endif",
+            "language": "c"
+        },
+        "coprocessor_runtime.h": {
+            "content": "#ifndef COPROCESSOR_RUNTIME_H\n#define COPROCESSOR_RUNTIME_H\n\n#include <stddef.h>\n\n// 协处理器内存管理API\nvoid* coprocessor_alloc(size_t size);\nvoid coprocessor_free(void* ptr);\nvoid coprocessor_sync();\n\n#endif",
+            "language": "c"
+        }
+    }
+}

@@ -1,0 +1,18 @@
+{
+    "transformed_source": {
+        "main_transformed.c": {
+            "content": "// File: test_18_gelu.c\n#include <stdio.h>\n#include <stdlib.h>\n#include <math.h>\n#include \"npu_runtime.h\"\n#include \"coprocessor_runtime.h\"\n\nstatic inline float gelu(float x) {\n    const float sqrt_2_over_pi = 0.7978845608028654f; // sqrt(2/pi)\n    const float c = 0.044715f;\n    float x3 = x * x * x;\n    float t = sqrt_2_over_pi * (x + c * x3);\n    return 0.5f * x * (1.0f + tanhf(t));\n}\n\nvoid gelu_forward(const float* input, float* output, int num_elements) {\n    for (int i = 0; i < num_elements; i++) {\n        output[i] = gelu(input[i]);\n    }\n}\n\nint main() {\n    // 来自 test_18_gelu 日志参数：shape=[1,128,128]\n    int n = 1, h = 128, w = 128;\n    int num_elements = n * h * w; // 16384\n\n    float* input = (float*)coprocessor_alloc((size_t)num_elements * sizeof(float));\n    float* output = (float*)coprocessor_alloc((size_t)num_elements * sizeof(float));\n    if (!input || !output) {\n        fprintf(stderr, \"内存分配失败\\n\");\n        return 1;\n    }\n\n    for (int i = 0; i < num_elements; i++) {\n        input[i] = -3.0f + 6.0f * (float)rand() / RAND_MAX;\n    }\n\n    gelu_forward(input, output, num_elements);\n\n    printf(\"GELU完成: 输入形状 [%d,%d,%d], 元素数 %d\\n\", n, h, w, num_elements);\n    printf(\"输出前10元素: \");\n    for (int i = 0; i < 10 && i < num_elements; i++) printf(\"%.6f \", output[i]);\n    printf(\"\\n\");\n\n    coprocessor_free(input);\n    coprocessor_free(output);\n    return 0;\n}",
+            "language": "c"
+        },
+        "generated_headers": {
+            "npu_runtime.h": {
+                "content": "#ifndef NPU_RUNTIME_H\n#define NPU_RUNTIME_H\n\n// NPU运行时API声明\nvoid npu_matmul(float* C, const float* A, const float* B, int M, int N, int K);\nvoid npu_conv(float* output, const float* input, const float* filter, int N, int C, int H, int W, int K, int R, int S);\nvoid npu_fc(float* output, const float* input, const float* weight, int N, int C, int K);\nvoid npu_dense_gemm(float* C, const float* A, const float* B, int M, int N, int K);\nvoid npu_sparse_gemm(float* C, const void* A, const float* B, int M, int N, int K);\nvoid npu_sparse_dense(float* output, const void* input, const float* weight, int N, int C, int K);\n\ntypedef struct sparse_matrix_t sparse_matrix_t;\ntypedef struct sparse_activation_t sparse_activation_t;\n\n#endif",
+                "language": "c"
+            },
+            "coprocessor_runtime.h": {
+                "content": "#ifndef COPROCESSOR_RUNTIME_H\n#define COPROCESSOR_RUNTIME_H\n\n#include <stddef.h>\n\n// 协处理器内存管理API\nvoid* coprocessor_alloc(size_t size);\nvoid coprocessor_free(void* ptr);\nvoid coprocessor_sync();\n\n#endif",
+                "language": "c"
+            }
+        }
+    }
+}

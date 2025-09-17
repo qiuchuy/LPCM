@@ -5,6 +5,10 @@
             {
                 "function_name": "batch_gelu_forward",
                 "coprocessor_type": "npu"
+            },
+            {
+                "function_name": "batch_gelu_with_residual",
+                "coprocessor_type": "npu"
             }
         ]
     },

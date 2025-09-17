@@ -1,0 +1,30 @@
+# NPU代码编译Makefile
+CC = gcc
+CFLAGS = -Wall -Wextra -O2 -std=c99 -Idata/output_20250910_214056 -lm
+BUILD_DIR = validation_latest/build
+RESULTS_DIR = validation_latest/results
+
+# 源文件列表
+SOURCES = test_10_gelu.c test_11_gelu.c test_12_gelu.c test_13_layernorm.c test_14_layernorm.c test_15_layernorm.c test_16_conv.c test_17_attention.c test_18_gelu.c test_19_gemm.c test_1_gemm.c test_20_layernorm.c test_2_gemm.c test_3_gemm.c test_4_conv.c test_5_conv.c test_6_conv.c
+TARGETS = $$(patsubst %.c,$$(BUILD_DIR)/%,$$(SOURCES))
+
+.PHONY: all clean run_all dirs
+
+all: dirs $$(TARGETS)
+
+dirs:
+	@mkdir -p $$(BUILD_DIR) $$(RESULTS_DIR)
+
+$$(BUILD_DIR)/%: data/output_20250910_214056/%.c
+	$$(CC) $$(CFLAGS) -o $$@ $$<
+
+clean:
+	rm -rf $$(BUILD_DIR) $$(RESULTS_DIR)
+
+run_all: all
+	@echo "运行所有NPU程序..."
+	@for target in $$(TARGETS); do \
+		test_name=$$$$(basename $$$$target); \
+		echo "运行 $$$$test_name..."; \
+		$$$$target > $$(RESULTS_DIR)/$$$${test_name}_output.txt 2>&1 || echo "$$$$test_name 执行失败"; \
+	done

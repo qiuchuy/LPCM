@@ -1,0 +1,296 @@
+{
+  "timestamp": "20250910_193102",
+  "compile_results": {
+    "test_10_gelu": {
+      "file": "data/output_20250910_184501/test_10_gelu.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": true,
+      "stdout": "GELU激活函数测试完成，输入大小: 1024\n输入值 -> GELU输出值:\nGELU(-3.000) = -0.003638\nGELU(-2.211) = -0.029628\nGELU(1.534) = 1.437480\nGELU(-0.248) = -0.099744\nGELU(0.197) = 0.113623\nGELU(-1.686) = -0.077496\nGELU(-2.718) = -0.008459\nGELU(1.073) = 0.921054\nGELU(1.076) = 0.923901\nGELU(2.608) = 2.596753\n\n特殊值测试:\nGELU(0.0) = 0.000000\nGELU(1.0) = 0.841192\nGELU(-1.0) = -0.158808\nGELU(2.0) = 1.954598\nGELU(-2.0) = -0.045402\n",
+      "stderr": "",
+      "executable": "validation_new/build/test_10_gelu"
+    },
+    "test_11_gelu": {
+      "file": "data/output_20250910_184501/test_11_gelu.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": false,
+      "stdout": "",
+      "stderr": "",
+      "executable": "validation_new/build/test_11_gelu"
+    },
+    "test_12_gelu": {
+      "file": "data/output_20250910_184501/test_12_gelu.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": true,
+      "stdout": "批量GELU激活函数测试完成\n批次大小: 2, 通道数: 64, 高度: 16, 宽度: 16\n总元素数: 32768\n\n前10个元素的结果:\n索引\t输入值\t\tGELU输出\t残差值\t\tGELU+残差\n0\t-2.0000\t\t-0.045405\t\t-0.7369\t\t-0.782329\n1\t1.0224\t\t0.865533\t\t-0.0827\t\t0.782833\n2\t0.1311\t\t0.072368\t\t-0.5621\t\t-0.489713\n3\t-1.8118\t\t-0.063483\t\t0.3577\t\t0.294246\n4\t0.7172\t\t0.547418\t\t0.8694\t\t1.416804\n5\t-0.4660\t\t-0.149415\t\t0.0388\t\t-0.110582\n6\t1.3239\t\t1.200808\t\t-0.9309\t\t0.269953\n7\t-1.7862\t\t-0.066230\t\t0.0594\t\t-0.006830\n8\t0.6846\t\t0.515588\t\t-0.9846\t\t-0.469016\n9\t-0.4663\t\t-0.149468\t\t-0.8663\t\t-1.015784\n\n残差连接验证:\n元素0: 期望值=-0.782329, 实际值=-0.782329, 差异=0.00000000\n元素1: 期望值=0.782833, 实际值=0.782833, 差异=0.00000000\n元素2: 期望值=-0.489713, 实际值=-0.489713, 差异=0.00000000\n元素3: 期望值=0.294246, 实际值=0.294246, 差异=0.00000000\n元素4: 期望值=1.416804, 实际值=1.416804, 差异=0.00000000\n",
+      "stderr": "",
+      "executable": "validation_new/build/test_12_gelu"
+    },
+    "test_13_layernorm": {
+      "file": "data/output_20250910_184501/test_13_layernorm.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": true,
+      "stdout": "LayerNorm算子测试完成\n批次大小: 2, 序列长度: 8, 隐藏层大小: 64\n总元素数: 1024\n\n归一化验证 (第一个序列位置):\n原始数据 - 均值: 0.003330, 方差: 0.337396\n归一化后 - 均值: 0.019594, 方差: 1.091215\n\n前10个元素的值:\n索引\t输入值\t\t输出值\n0\t-0.999984\t\t-1.471888\n1\t-0.736924\t\t-1.459807\n2\t0.511211\t\t1.043999\n3\t-0.082700\t\t-0.204324\n4\t0.065534\t\t0.142824\n5\t-0.562082\t\t-1.433880\n6\t-0.905911\t\t-0.796134\n7\t0.357729\t\t0.616187\n8\t0.358593\t\t0.840537\n9\t0.869386\t\t1.712792\n",
+      "stderr": "",
+      "executable": "validation_new/build/test_13_layernorm"
+    },
+    "test_14_layernorm": {
+      "file": "data/output_20250910_184501/test_14_layernorm.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": true,
+      "stdout": "优化LayerNorm算子测试完成\n批次大小: 4, 序列长度: 16, 隐藏层大小: 128\n总元素数: 8192\n\n结果比较 (前10个元素):\n索引\t优化版本\t向量化版本\t差异\n0\t0.000000\t\t-1.340462\t\tnan\n1\t0.000000\t\t-1.253586\t\tnan\n2\t0.000000\t\t1.015957\t\tnan\n3\t0.000000\t\t-0.150124\t\tnan\n4\t0.000000\t\t0.183182\t\tnan\n5\t0.000000\t\t-0.872509\t\tnan\n6\t0.000000\t\t-1.499852\t\tnan\n7\t0.000000\t\t0.681411\t\tnan\n8\t0.000000\t\t0.425307\t\tnan\n9\t0.000000\t\t1.365568\t\tnan\n最大差异: 0.00000000\n",
+      "stderr": "",
+      "executable": "validation_new/build/test_14_layernorm"
+    },
+    "test_15_layernorm": {
+      "file": "data/output_20250910_184501/test_15_layernorm.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": true,
+      "stdout": "批量LayerNorm算子测试完成\n批次大小: 8, 序列长度: 32, 隐藏层大小: 256\n总元素数: 65536\n\n残差连接验证 (第一个序列位置):\n原始输入 - 均值: -0.057095, 方差: 3.135396\n\n前8个元素的值:\n索引\t输入值\t\t残差值\t\t标准输出\t残差输出\n0\t-3.0000\t\t-0.7369\t\t-1.613708\t\t-1.924445\n1\t1.5336\t\t-0.0827\t\t0.989955\t\t0.875581\n2\t0.1966\t\t-0.5621\t\t-0.158958\t\t-0.444588\n3\t-2.7177\t\t0.3577\t\t-1.492782\t\t-1.268071\n4\t1.0758\t\t0.8694\t\t0.962575\t\t1.544057\n5\t-0.6990\t\t0.0388\t\t-0.694083\t\t-0.643746\n6\t1.9858\t\t-0.9309\t\t1.187134\t\t0.526428\n7\t-2.6792\t\t0.0594\t\t-1.860926\t\t-1.714382\n",
+      "stderr": "",
+      "executable": "validation_new/build/test_15_layernorm"
+    },
+    "test_16_conv": {
+      "file": "data/output_20250910_184501/test_16_conv.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": true,
+      "stdout": "Conv完成: NCHW 1x3x224x224 -> 1x16x224x224 (K=3,S=1,P=1)\n输出前10元素: -0.445783 -0.446730 -0.448375 -0.450020 -0.451664 -0.453309 -0.456952 -0.457661 -0.459887 -0.461531 \n",
+      "stderr": "",
+      "executable": "validation_new/build/test_16_conv"
+    },
+    "test_17_attention": {
+      "file": "data/output_20250910_184501/test_17_attention.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": true,
+      "stdout": "Attention完成: seq_len=128, hidden=256, heads=8, dk=32\n输出前10元素: -0.584880 -0.443188 -1.226331 0.814488 0.941848 0.672455 -0.175362 0.897387 -0.669294 0.524210 \n",
+      "stderr": "",
+      "executable": "validation_new/build/test_17_attention"
+    },
+    "test_18_gelu": {
+      "file": "data/output_20250910_184501/test_18_gelu.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": true,
+      "stdout": "GELU完成: 输入形状 [1,128,128], 元素数 16384\n输出前10元素: -0.003638 -0.029628 1.437480 -0.099744 0.113623 -0.077496 -0.008459 0.921054 0.923901 2.596753 \n",
+      "stderr": "",
+      "executable": "validation_new/build/test_18_gelu"
+    },
+    "test_19_gemm": {
+      "file": "data/output_20250910_184501/test_19_gemm.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": true,
+      "stdout": "GEMM完成: (64 x 3072) * (3072 x 128) -> (64 x 128)\n输出前10元素: -0.481105 0.482702 2.264537 -1.399074 1.289184 -1.425261 -5.325193 -3.348688 -1.641832 -1.670877 \n",
+      "stderr": "",
+      "executable": "validation_new/build/test_19_gemm"
+    },
+    "test_1_gemm": {
+      "file": "data/output_20250910_184501/test_1_gemm.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": true,
+      "stdout": "GEMM运算完成: 128x128 * 128x128 = 128x128\n结果矩阵C的前5个元素: 28.261230 31.272228 33.010250 28.349899 32.319031 \n",
+      "stderr": "",
+      "executable": "validation_new/build/test_1_gemm"
+    },
+    "test_20_layernorm": {
+      "file": "data/output_20250910_184501/test_20_layernorm.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": true,
+      "stdout": "LayerNorm完成: 形状 [1,128,128], eps=1.0e-05\n输出前10元素: -1.210171 -1.095057 0.538074 -0.131959 0.112661 -0.553106 -1.095388 0.461078 0.785332 1.068550 \n",
+      "stderr": "",
+      "executable": "validation_new/build/test_20_layernorm"
+    },
+    "test_2_gemm": {
+      "file": "data/output_20250910_184501/test_2_gemm.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": true,
+      "stdout": "优化GEMM运算完成: 256x256 * 256x256 = 256x256\n结果矩阵C的前5个元素: 65.830315 60.382401 66.262764 60.524006 71.612679 \n",
+      "stderr": "",
+      "executable": "validation_new/build/test_2_gemm"
+    },
+    "test_3_gemm": {
+      "file": "data/output_20250910_184501/test_3_gemm.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": true,
+      "stdout": "批量GEMM运算完成: 批次大小=4, 64x64 * 64x64 = 64x64\n批次0 - 结果矩阵C的前3个元素: 15.659630 14.228271 17.274132 \n批次1 - 结果矩阵C的前3个元素: 14.724544 14.532043 13.894650 \n批次2 - 结果矩阵C的前3个元素: 15.114898 17.350098 13.068871 \n批次3 - 结果矩阵C的前3个元素: 13.408009 13.793400 16.272512 \n",
+      "stderr": "",
+      "executable": "validation_new/build/test_3_gemm"
+    },
+    "test_4_conv": {
+      "file": "data/output_20250910_184501/test_4_conv.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": true,
+      "stdout": "卷积运算完成: 1x3x32x32 -> 1x16x32x32\n输出特征图的前5个元素: 7.404953 7.431514 7.480812 6.629628 10.010061 \n",
+      "stderr": "",
+      "executable": "validation_new/build/test_4_conv"
+    },
+    "test_5_conv": {
+      "file": "data/output_20250910_184501/test_5_conv.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": true,
+      "stdout": "深度可分离卷积运算完成: 1x32x16x16 -> 1x64x16x16\n输出特征图的前5个元素: 1.105067 0.967440 1.561895 1.379953 0.329079 \n",
+      "stderr": "",
+      "executable": "validation_new/build/test_5_conv"
+    },
+    "test_6_conv": {
+      "file": "data/output_20250910_184501/test_6_conv.c",
+      "compile_success": true,
+      "compile_error": "",
+      "run_success": true,
+      "stdout": "分组卷积运算完成: 1x64x16x16 -> 1x128x16x16 (组数=4)\n输出特征图的前5个元素: 34.273167 33.769501 34.046421 33.234165 36.235771 \n",
+      "stderr": "",
+      "executable": "validation_new/build/test_6_conv"
+    }
+  },
+  "numerical_results": {
+    "test_5_conv": {
+      "test_name": "test_5_conv",
+      "is_valid": false,
+      "max_abs_error": 29.577169,
+      "max_rel_error": 0.988996312743745,
+      "error_message": "数值误差超出容忍范围 (abs_tol=1e-05, rel_tol=0.001)"
+    },
+    "test_1_gemm": {
+      "test_name": "test_1_gemm",
+      "is_valid": true,
+      "max_abs_error": 0.0,
+      "max_rel_error": 0.0,
+      "error_message": ""
+    },
+    "test_4_conv": {
+      "test_name": "test_4_conv",
+      "is_valid": false,
+      "max_abs_error": 4.1866900000000005,
+      "max_rel_error": 1.217550413281549,
+      "error_message": "数值误差超出容忍范围 (abs_tol=1e-05, rel_tol=0.001)"
+    },
+    "test_3_gemm": {
+      "test_name": "test_3_gemm",
+      "is_valid": true,
+      "max_abs_error": 0.0,
+      "max_rel_error": 0.0,
+      "error_message": ""
+    },
+    "test_2_gemm": {
+      "test_name": "test_2_gemm",
+      "is_valid": true,
+      "max_abs_error": 2.2999999998774e-05,
+      "max_rel_error": 3.4938298507253603e-07,
+      "error_message": ""
+    },
+    "test_6_conv": {
+      "test_name": "test_6_conv",
+      "is_valid": false,
+      "max_abs_error": 18.761061,
+      "max_rel_error": 1.2094464155930857,
+      "error_message": "数值误差超出容忍范围 (abs_tol=1e-05, rel_tol=0.001)"
+    },
+    "test_14_layernorm": {
+      "test_name": "test_14_layernorm",
+      "is_valid": false,
+      "max_abs_error": null,
+      "max_rel_error": null,
+      "error_message": "无法从CPU输出中提取数值"
+    },
+    "test_18_gelu": {
+      "test_name": "test_18_gelu",
+      "is_valid": true,
+      "max_abs_error": 0.0,
+      "max_rel_error": 0.0,
+      "error_message": ""
+    },
+    "test_12_gelu": {
+      "test_name": "test_12_gelu",
+      "is_valid": true,
+      "max_abs_error": 0.0,
+      "max_rel_error": 0.0,
+      "error_message": ""
+    },
+    "test_15_layernorm": {
+      "test_name": "test_15_layernorm",
+      "is_valid": true,
+      "max_abs_error": 0.0,
+      "max_rel_error": 0.0,
+      "error_message": ""
+    },
+    "test_10_gelu": {
+      "test_name": "test_10_gelu",
+      "is_valid": true,
+      "max_abs_error": 0.0,
+      "max_rel_error": 0.0,
+      "error_message": ""
+    },
+    "test_11_gelu": {
+      "test_name": "test_11_gelu",
+      "is_valid": false,
+      "max_abs_error": null,
+      "max_rel_error": null,
+      "error_message": "无法从NPU输出中提取数值"
+    },
+    "test_13_layernorm": {
+      "test_name": "test_13_layernorm",
+      "is_valid": true,
+      "max_abs_error": 0.0,
+      "max_rel_error": 0.0,
+      "error_message": ""
+    },
+    "test_16_conv": {
+      "test_name": "test_16_conv",
+      "is_valid": false,
+      "max_abs_error": 0.028512000000000037,
+      "max_rel_error": 0.06584468579900644,
+      "error_message": "数值误差超出容忍范围 (abs_tol=1e-05, rel_tol=0.001)"
+    },
+    "test_20_layernorm": {
+      "test_name": "test_20_layernorm",
+      "is_valid": true,
+      "max_abs_error": 0.0,
+      "max_rel_error": 0.0,
+      "error_message": ""
+    },
+    "test_17_attention": {
+      "test_name": "test_17_attention",
+      "is_valid": true,
+      "max_abs_error": 0.0,
+      "max_rel_error": 0.0,
+      "error_message": ""
+    },
+    "test_19_gemm": {
+      "test_name": "test_19_gemm",
+      "is_valid": true,
+      "max_abs_error": 0.0,
+      "max_rel_error": 0.0,
+      "error_message": ""
+    }
+  },
+  "error_analysis": {
+    "compilation_errors": [],
+    "runtime_errors": [
+      "test_11_gelu: 运行时错误 - ..."
+    ],
+    "numerical_errors": [
+      "test_5_conv: 数值精度不足 (最大绝对误差: 2.96e+01)",
+      "test_4_conv: 数值精度不足 (最大绝对误差: 4.19e+00)",
+      "test_6_conv: 数值精度不足 (最大绝对误差: 1.88e+01)",
+      "test_14_layernorm: 无法从CPU输出中提取数值",
+      "test_11_gelu: 无法从NPU输出中提取数值",
+      "test_16_conv: 数值精度不足 (最大绝对误差: 2.85e-02)"
+    ],
+    "missing_npu_apis": [],
+    "memory_errors": [],
+    "logic_errors": []
+  }
+}

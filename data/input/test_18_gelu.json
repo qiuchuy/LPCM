@@ -3,7 +3,7 @@
         "solution_id": "sol_test_18_gelu",
         "coprocessor_functions": [
             {
-                "function_name": "gelu_forward",
+                "function_name": "gelu",
                 "coprocessor_type": "npu"
             }
         ]

@@ -5,6 +5,14 @@
             {
                 "function_name": "build_embeddings_from_text",
                 "coprocessor_type": "npu"
+            },
+            {
+                "function_name": "softmax",
+                "coprocessor_type": "npu"
+            },
+            {
+                "function_name": "main",
+                "coprocessor_type": "npu"
             }
         ]
     },
